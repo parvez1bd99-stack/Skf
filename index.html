@@ -1,182 +1,347 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#0f3d2a">
-<title>কেমিস্ট কর্নার</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<title>কেমিস্ট ও অ্যাডমিন পোর্টাল</title>
 <style>
-:root{
-  --deep:#0f3d2a;--leaf:#128c4a;--mint:#e3f1e8;--paper:#f5faf6;--card:#fff;
-  --ink:#12261b;--muted:#4a6355;--line:#c3d9ca;--sun:#d9a441;--sun-soft:#fbf1da;--sun-ink:#7a5a12;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;height:100%}
-body{
-  font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
-  background:var(--paper);color:var(--ink);line-height:1.45;
-  height:100vh;height:100dvh;
-  display:flex;flex-direction:column;overflow:hidden;
-}
-
-/* ---------- Hero (compact) ---------- */
-.hero{
-  position:relative;flex:none;background:var(--deep);color:#fff;
-  padding:calc(env(safe-area-inset-top) + 18px) 20px 40px;overflow:hidden;
-}
-.hero::before{
-  content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#1d7a4c,rgba(29,122,76,0) 70%);
-}
-.hero::after{
-  content:"";position:absolute;width:200px;height:200px;left:-90px;bottom:-120px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,164,65,.28),rgba(217,164,65,0) 70%);
-}
-.hero-inner{position:relative;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px;animation:rise .6s ease both}
-.mark{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center}
-.mark svg{width:26px;height:26px}
-h1{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-weight:700;font-size:clamp(1.4rem,5.4vw,1.9rem);line-height:1.25}
-.hero p{color:#cfe7d7;font-size:.95rem;margin-top:2px}
-.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:28px;display:block}
-
-/* ---------- Tiles ---------- */
-main{
-  flex:1;min-height:0;width:100%;max-width:640px;margin:0 auto;
-  padding:0 14px calc(env(safe-area-inset-bottom) + 14px);
-  display:flex;
-}
-.grid{
-  flex:1;min-height:0;width:100%;
-  display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:12px;
-}
-.tile{
-  position:relative;min-width:0;min-height:0;
-  display:flex;flex-direction:column;justify-content:space-between;
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:14px;text-decoration:none;color:inherit;overflow:hidden;
-  box-shadow:0 8px 22px -14px rgba(15,61,42,.4);
-  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-a.tile:hover{transform:translateY(-3px);border-color:var(--leaf);box-shadow:0 14px 26px -14px rgba(15,61,42,.5)}
-a.tile:active{transform:scale(.98)}
-a.tile:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-.icon{flex:none;width:clamp(40px,7.5vh,56px);aspect-ratio:1;border-radius:16px;background:var(--mint);color:var(--leaf);display:grid;place-items:center}
-.icon svg{width:56%;height:56%}
-.txt{min-height:0}
-.tile h2{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:clamp(.98rem,3.9vw,1.15rem);line-height:1.3}
-.tile p{color:var(--muted);font-size:clamp(.78rem,3vw,.9rem);line-height:1.35;margin-top:2px}
-.badge{
-  position:absolute;top:12px;right:12px;font-size:.74rem;font-weight:500;
-  padding:1px 10px;border-radius:99px;background:var(--sun-soft);color:var(--sun-ink);
-}
-
-/* highlighted gift tile */
-.tile.gift{background:linear-gradient(160deg,#fff 40%,var(--sun-soft));border-color:#ecd49b}
-.tile.gift .icon{background:var(--sun-soft);color:#a8760e}
-a.tile.gift:hover{border-color:var(--sun)}
-
-/* upcoming tiles */
-.tile.soon{background:#fafcfa;border-style:dashed;box-shadow:none;cursor:default}
-.tile.soon .icon{background:#eef1ee;color:#7b8a80}
-.tile.soon h2{color:#4d5f54}
-.tile.more{align-items:center;justify-content:center;text-align:center;color:#8a9a90;font-size:.9rem}
-.tile.more svg{width:28px;height:28px;margin-bottom:4px}
-
-/* short phones: hide descriptions so all tiles stay in view */
-@media (max-height:640px){
-  .tile p{display:none}
-  .tile{padding:12px}
-}
-@media (max-height:560px){
-  .hero{padding-bottom:34px}
-  .hero p{display:none}
-}
-
-/* wider screens */
-@media (min-width:700px){
-  .hero{padding-bottom:46px}
-  main{padding-bottom:20px}
-  .tile{padding:18px}
-}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hero-inner{animation:none}.tile{transition:none}}
+:root{--deep:#0f3d2a;--bg:#e3f1e8;--card:#fff;--ink:#12261b;--muted:#4a6355;--line:#c3d9ca;--accent:#128c4a;--sun-soft:#fbf1da;--sun-ink:#7a5a12;--sun-line:#ecd49b;--red:#c0392b;color-scheme:light only}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5;padding-top:env(safe-area-inset-top,0px)}
+header{background:var(--deep);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:1.1rem}
+header small{display:block;color:#b8d8c5;font-size:.8rem}
+header button{background:transparent;color:#cfe7d7;border:1px solid #3d6b55;border-radius:8px;padding:5px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:16px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.login-box{max-width:380px;margin:10vh auto 0}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);margin-bottom:10px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.wallet{background:var(--sun-soft);border:1px solid var(--sun-line);color:var(--sun-ink);border-radius:16px;padding:15px;margin-bottom:14px}
+.wallet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.wallet .bal{font-size:1.9rem;font-weight:800;line-height:1.2;margin:2px 0}
+.wallet .stats{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin-top:6px;padding-top:8px;border-top:1px solid var(--sun-line)}
+.wallet .mot{font-size:.84rem;margin-top:8px;background:rgba(255,255,255,.75);padding:7px 10px;border-radius:10px;font-weight:600}
+.wallet .note{font-size:.77rem;margin-top:6px;opacity:.9}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.sq{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;aspect-ratio:1/1;box-shadow:0 2px 8px rgba(15,61,42,.06);cursor:pointer;font:inherit;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.sq:active{transform:scale(.97)}
+.sq .ico-wrap{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin-bottom:10px}
+.sq.c1{border-color:#9dd6b5;background:linear-gradient(180deg,#ffffff 0%,#f0faf4 100%)}
+.sq.c1 .ico-wrap{background:#d9f3e4}
+.sq.c2 .ico-wrap{background:#fbf1da}
+.sq.c3 .ico-wrap{background:#e0f2fe}
+.sq.c4 .ico-wrap{background:#f3e8ff}
+.sq b{display:block;font-size:.98rem;line-height:1.25;margin-bottom:4px;color:var(--deep)}
+.sq small{display:block;font-size:.76rem;color:var(--muted);line-height:1.3}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--deep);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prize{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#f8fcf9}
+.prize img{width:100%;height:82px;object-fit:contain;border-radius:8px;background:#fff;margin-bottom:6px;cursor:zoom-in;display:block}
+.prize .pno{font-size:.75rem;font-weight:700;color:var(--sun-ink);background:var(--sun-soft);display:inline-block;padding:1px 8px;border-radius:99px;margin-bottom:3px}
+.prize b{display:block;font-size:.84rem;line-height:1.3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row small{display:block;color:var(--muted);font-size:.82rem}
+.row.isme{background:#effaf3;margin:0 -10px;padding:10px;border-radius:10px}
+.badge{font-size:.75rem;padding:2px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
+.b-pend{background:var(--sun-soft);color:var(--sun-ink)}
+.b-ok{background:#e6f5ec;color:var(--accent)}
+.b-no{background:#fdeceb;color:var(--red)}
+.err{color:var(--red);font-size:.9rem;margin-bottom:8px;display:none}
+.rank{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--bg);font-weight:700;font-size:.82rem;margin-right:6px}
+.rank.top1{background:#fde68a;color:#78350f}
+.rank.top2{background:#e2e8f0;color:#334155}
+.rank.top3{background:#fed7aa;color:#7c2d12}
+.me-tag{background:var(--accent);color:#fff;font-size:.7rem;padding:1px 6px;border-radius:6px;margin-left:5px}
+.zoom{position:fixed;inset:0;background:rgba(10,30,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:20}
+.zoom.show{display:flex}
+.zoom img{max-width:100%;max-height:74vh;border-radius:12px;background:#fff;object-fit:contain}
+.zoom .ztitle{color:#fff;margin:10px 0 12px;font-weight:700;text-align:center}
+.zoom button{background:#fff;color:var(--deep);border:0;border-radius:99px;padding:8px 20px;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="app"></div>
 
-<header class="hero">
-  <div class="hero-inner">
-    <div class="mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.5 20.5a5 5 0 0 1-7-7l9-9a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>
-      </svg>
-    </div>
-    <div>
-      <h1>কেমিস্ট কর্নার</h1>
-      <p>অর্ডার, হিসাব আর উপহার এক জায়গায়</p>
-    </div>
-  </div>
-  <svg class="wave" viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,28 L0,12 C240,28 480,0 760,10 C1040,20 1220,24 1440,8 L1440,28 Z" fill="#f5faf6"/>
-  </svg>
-</header>
+<div class="zoom" id="zoom">
+  <img id="zImg" src="" alt="">
+  <div class="ztitle" id="zTitle"></div>
+  <button id="zClose">বন্ধ করুন ✕</button>
+</div>
 
-<main>
-  <div class="grid">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+var auth = firebase.auth();
+var app = document.getElementById("app");
+var loginBusy = false, dashData = null, view = "home";
 
-    <a class="tile" href="order.html">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 7h13l-1.6 8.2a2 2 0 0 1-2 1.6H9.1a2 2 0 0 1-2-1.6L5.2 4H3"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/>
-        </svg>
-      </div>
-      <div class="txt"><h2>অর্ডার করুন</h2><p>প্রোডাক্ট বেছে অর্ডার পাঠান</p></div>
-    </a>
+function sec(t){ return (t && t.seconds) ? t.seconds : 0; }
+function validImg(s){ return typeof s === "string" && s.indexOf("data:image/") === 0; }
 
-    <a class="tile" href="smart-calculator.html">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>
-        </svg>
-      </div>
-      <div class="txt"><h2>স্মার্ট ক্যালকুলেটর</h2><p>বিক্রয়ের হিসাব ও ক্যাশ মেমো</p></div>
-    </a>
+document.getElementById("zClose").onclick = function(){ document.getElementById("zoom").classList.remove("show"); };
+document.getElementById("zoom").onclick = function(e){ if(e.target.id === "zoom") document.getElementById("zoom").classList.remove("show"); };
 
-    <a class="tile gift" href="gift-offer.html">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>
-          <path d="M12 8c-1-3-2.5-4.5-4.5-4.5a2 2 0 0 0 0 4.5zM12 8c1-3 2.500-4.500 4.500-4.500a2 2 0 0 1 0 4.500z"/>
-        </svg>
-      </div>
-      <div class="txt"><h2>উপহার অফার</h2><p>টার্গেট পূরণে পান উপহার</p></div>
-    </a>
+function renderLogin(msg){
+  app.innerHTML = '<main><div class="card login-box">' +
+    '<h1 style="margin:0 0 4px;font-size:1.35rem">লগইন করুন</h1>' +
+    '<p style="margin:0 0 14px;color:var(--muted);font-size:.9rem">কেমিস্ট আইডি অথবা অ্যাডমিন ইমেইল দিন</p>' +
+    '<div class="err" id="err" style="display:'+(msg?'block':'none')+'">'+esc(msg||"")+'</div>' +
+    '<input id="cid" placeholder="কেমিস্ট আইডি / অ্যাডমিন ইমেইল" autocomplete="username">' +
+    '<input id="cpass" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password">' +
+    '<button class="btn" id="loginBtn">লগইন করুন</button>' +
+    '</div></main>';
 
+  document.getElementById("loginBtn").onclick = doLogin;
+  document.getElementById("cid").onkeydown = function(e){ if(e.key==="Enter") document.getElementById("cpass").focus(); };
+  document.getElementById("cpass").onkeydown = function(e){ if(e.key==="Enter") doLogin(); };
+}
 
+async function doLogin(){
+  var raw = document.getElementById("cid").value.trim();
+  var pass = document.getElementById("cpass").value;
+  var err = document.getElementById("err");
+  if(!raw || !pass){ err.textContent = "আইডি/ইমেইল ও পাসওয়ার্ড দিন"; err.style.display = "block"; return; }
 
-<a class="tile" href="pharmacy-management.html">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3.5 9.5L5 4h14l1.5 5.5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.5 0 2.8 2.8 0 0 0 6 0 2.8 2.8 0 0 0 5.5 0"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-4.5h4V20"/>
-        </svg>
-      </div>
-      <div class="txt"><h2>ফার্মেসি ম্যানেজমেন্ট</h2><p>তাক ও কোম্পানির অর্ডার ট্র্যাকার</p></div>
-    </a>
+  var btn = document.getElementById("loginBtn");
+  btn.disabled = true; btn.textContent = "যাচাই হচ্ছে...";
+  loginBusy = true;
 
-    <!-- নতুন টুল এলে এই ঘরটি ব্যবহার করুন বা মুছে দিন -->
-    <div class="tile soon more" aria-hidden="true">
-      <div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <div>আরও টুল আসছে</div>
-      </div>
-    </div>
+  if(raw.indexOf("@") > -1){
+    clearSession();
+    try{
+      await auth.signInWithEmailAndPassword(raw, pass);
+      location.replace("admin.html");
+    }catch(e){
+      loginBusy = false;
+      err.textContent = "অ্যাডমিন ইমেইল বা পাসওয়ার্ড ভুল হয়েছে"; err.style.display = "block";
+      btn.disabled = false; btn.textContent = "লগইন করুন";
+    }
+    return;
+  }
 
-  </div>
-</main>
+  var id = raw.toLowerCase();
+  try{
+    if(auth.currentUser) await auth.signOut().catch(function(){});
+    var d = await db.collection("chemists").doc(id).get();
+    if(!d.exists || d.data().password !== pass){
+      loginBusy = false;
+      err.textContent = "আইডি বা পাসওয়ার্ড ভুল হয়েছে"; err.style.display = "block";
+      btn.disabled = false; btn.textContent = "লগইন করুন"; return;
+    }
+    var u = d.data();
+    if(u.active === false){
+      loginBusy = false;
+      err.textContent = "আপনার অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে"; err.style.display = "block";
+      btn.disabled = false; btn.textContent = "লগইন করুন"; return;
+    }
+    setSession({ id: u.id, shop: u.shop, owner: u.owner || "", phone: u.phone || "", teamId: u.teamId || "" });
+    loginBusy = false;
+    view = "home";
+    loadDashboard();
+  }catch(e){
+    loginBusy = false;
+    err.textContent = "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন"; err.style.display = "block";
+    btn.disabled = false; btn.textContent = "লগইন করুন";
+  }
+}
 
+async function loadDashboard(){
+  var me = getSession();
+  if(!me) return renderLogin();
+
+  app.innerHTML = '<header><div><h1>'+esc(me.shop)+'</h1><small>আইডি: '+esc(me.id)+'</small></div><button id="out">লগআউট</button></header>' +
+    '<main><div class="card" style="text-align:center;color:var(--muted)">তথ্য লোড হচ্ছে...</div></main>';
+  document.getElementById("out").onclick = function(){ clearSession(); renderLogin(); };
+
+  try{
+    var chk = await db.collection("chemists").doc(me.id).get();
+    if(!chk.exists || chk.data().active === false){
+      clearSession();
+      return renderLogin("আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে");
+    }
+    var fresh = chk.data();
+    me = { id: fresh.id, shop: fresh.shop, owner: fresh.owner || "", phone: fresh.phone || "", teamId: fresh.teamId || "" };
+    setSession(me);
+
+    var m = monthKey();
+    var res = await Promise.all([
+      getCoins(me.id),
+      db.collection("orders").where("cid","==",me.id).where("month","==",m).get(),
+      db.collection("store").get().catch(function(){ return null; }),
+      db.collection("config").doc("team_members").get().catch(function(){ return null; }),
+      db.collection("orders").where("month","==",m).where("status","==","confirmed").get().catch(function(){ return null; })
+    ]);
+
+    var coins = res[0];
+    var orders = []; res[1].forEach(function(d){ orders.push(d.data()); });
+    orders.sort(function(a,b){ return sec(b.createdAt) - sec(a.createdAt); });
+
+    var teams = [];
+    if(res[2]){
+      res[2].forEach(function(d){
+        var x = d.data();
+        if(x.type === "team"){ x.id = d.id; teams.push(x); }
+      });
+    }
+    var myTeam = teams.filter(function(t){ return t.id === me.teamId; })[0] || null;
+
+    var teamBoard = [];
+    if(myTeam){
+      var membersMap = (res[3] && res[3].exists && res[3].data().members) ? res[3].data().members : {};
+      var ptsByCid = {};
+      if(res[4]){
+        res[4].forEach(function(d){
+          var o = d.data();
+          ptsByCid[o.cid] = (ptsByCid[o.cid] || 0) + (o.totalPoints || 0);
+        });
+      }
+      var added = {};
+      Object.keys(membersMap).forEach(function(cid){
+        var mb = membersMap[cid];
+        if(mb && mb.teamId === myTeam.id){
+          teamBoard.push({ cid: cid, shop: mb.shop, pts: ptsByCid[cid] || 0 });
+          added[cid] = true;
+        }
+      });
+      if(!added[me.id]){
+        teamBoard.push({ cid: me.id, shop: me.shop, pts: coins.earned });
+      }
+      teamBoard.sort(function(a,b){ return b.pts - a.pts; });
+    }
+
+    var myRank = 0;
+    teamBoard.forEach(function(b, idx){ if(b.cid === me.id) myRank = idx + 1; });
+
+    var motText = "";
+    if(myTeam && myRank > 0){
+      if(myRank === 1){
+        motText = coins.earned > 0 ? "🏆 দারুণ! আপনি এখন "+esc(myTeam.name)+"-এ ১ম স্থানে আছেন! লিড ধরে রাখুন।"
+                                   : "🚀 এই মাসে এখনো কারো কয়েন জমেনি — আজই অর্ডার করে ১ম স্থান দখল করুন!";
+      } else {
+        var diff1 = Math.max(1, teamBoard[0].pts - coins.earned + 1);
+        motText = "🔥 আপনি এখন "+bn(myRank)+" নম্বরে আছেন! ১ম স্থান দখল করতে আরও ★"+bn(diff1)+" কয়েন দরকার।";
+        if(myRank > 3 && teamBoard.length >= 3){
+          var diff3 = Math.max(1, teamBoard[2].pts - coins.earned + 1);
+          motText += " (সেরা ৩-এ উঠতে ★"+bn(diff3)+" কয়েন)";
+        }
+      }
+    }
+
+    dashData = { me: me, coins: coins, orders: orders, myTeam: myTeam, teamBoard: teamBoard, myRank: myRank, motText: motText };
+    renderDashboard();
+  }catch(e){
+    app.innerHTML = '<header><div><h1>'+esc(me.shop)+'</h1></div><button id="out">লগআউট</button></header>' +
+      '<main><div class="card">লোড করতে সমস্যা হয়েছে। <button class="btn" style="margin-top:10px" onclick="loadDashboard()">আবার চেষ্টা করুন</button></div></main>';
+    document.getElementById("out").onclick = function(){ clearSession(); renderLogin(); };
+  }
+}
+
+function renderDashboard(){
+  var d = dashData, me = d.me, coins = d.coins, myTeam = d.myTeam, teamBoard = d.teamBoard, myRank = d.myRank;
+  var h = '<header><div><h1>'+esc(me.shop)+'</h1><small>আইডি: '+esc(me.id)+(myTeam?' · '+esc(myTeam.name):'')+'</small></div><button id="out">লগআউট</button></header><main>';
+
+  if(view === "home"){
+    // ওয়ালেট কার্ড
+    h += '<div class="wallet"><div class="top"><div><small>চলতি মাসের অর্জিত কয়েন</small><div class="bal">★ '+bn(coins.earned)+'</div></div>' +
+         '<span class="badge" style="background:#fff;color:var(--sun-ink)">'+monthLabelBn()+'</span></div>' +
+         '<div class="stats">' +
+         (myTeam && myRank ? '<span>টিম অবস্থান: <b>'+bn(myRank)+'/'+bn(teamBoard.length)+'</b></span>' : '') +
+         '<span>অপেক্ষমান: <b>★'+bn(coins.pending)+'</b></span>' +
+         '<span>সময় বাকি: <b>'+bn(daysLeftInMonth())+' দিন</b></span>' +
+         '</div>' +
+         (d.motText ? '<div class="mot">'+d.motText+'</div>' : '') +
+         '<div class="note">📅 মাসের শেষ দিন হিসাব হবে ও নতুন মাসের ১ তারিখে কয়েন ০ হবে।</div></div>';
+
+    // ৪টি স্কয়ার বাটন
+    var rankSub = myTeam && myRank ? 'র‍্যাংক '+bn(myRank)+' · '+bn(d.orders.length)+'টি অর্ডার' : 'পুরস্কার, র‍্যাংক ও অর্ডার';
+    h += '<div class="grid4">' +
+         '<a class="sq c1" href="order.html"><div class="ico-wrap">📦</div><b>মেডিসিন অর্ডার</b><small>বক্স দিন, কয়েন জমান</small></a>' +
+         '<button type="button" class="sq c2" id="openBoard"><div class="ico-wrap">🏆</div><b>টিম ও অর্ডার</b><small>'+rankSub+'</small></button>' +
+         '<a class="sq c3" href="smart-calculator.html"><div class="ico-wrap">🧮</div><b>স্মার্ট ক্যালকুলেটর</b><small>দ্রুত হিসাব-নিকাশ করুন</small></a>' +
+         '<a class="sq c4" href="pharmacy-management.html"><div class="ico-wrap">🏪</div><b>ফার্মেসি ম্যানেজ</b><small>দোকান ও স্টক হিসাব</small></a>' +
+         '</div>';
+  } else {
+    // টিম পুরস্কার, লিডারবোর্ড ও অর্ডার তালিকা
+    h += '<button type="button" class="back-btn" id="backHome">← ড্যাশবোর্ডে ফিরুন</button>';
+
+    if(myTeam && (myTeam.p1Name || myTeam.p2Name || myTeam.p3Name)){
+      h += '<div class="card"><h2>🎁 '+esc(myTeam.name)+' — সেরা ৩ জন পাবেন</h2><div class="prizes">';
+      [
+        { lbl: "🥇 ১ম পুরস্কার", name: myTeam.p1Name, img: myTeam.p1Img },
+        { lbl: "🥈 ২য় পুরস্কার", name: myTeam.p2Name, img: myTeam.p2Img },
+        { lbl: "🥉 ৩য় পুরস্কার", name: myTeam.p3Name, img: myTeam.p3Img }
+      ].forEach(function(p){
+        h += '<div class="prize"><span class="pno">'+p.lbl+'</span>' +
+             (validImg(p.img) ? '<img src="'+p.img+'" data-zoom-title="'+esc(p.lbl+': '+(p.name||''))+'" alt="">' : '') +
+             '<b>'+esc(p.name || "—")+'</b></div>';
+      });
+      h += '</div></div>';
+    }
+
+    if(myTeam && teamBoard.length){
+      h += '<div class="card"><h2>🏆 '+esc(myTeam.name)+' — লাইভ প্রতিযোগিতা</h2>';
+      teamBoard.forEach(function(b, idx){
+        var pos = idx + 1;
+        var rCls = pos===1 ? "top1" : pos===2 ? "top2" : pos===3 ? "top3" : "";
+        var rTxt = pos===1 ? "🥇" : pos===2 ? "🥈" : pos===3 ? "🥉" : bn(pos);
+        h += '<div class="row'+(b.cid===me.id?' isme':'')+'"><div><span class="rank '+rCls+'">'+rTxt+'</span><b>'+esc(b.shop)+'</b>'+(b.cid===me.id?'<span class="me-tag">আপনি</span>':'')+'</div>' +
+             '<b>★ '+bn(b.pts)+'</b></div>';
+      });
+      h += '</div>';
+    } else if(!myTeam){
+      h += '<div class="card" style="color:var(--muted);font-size:.9rem">আপনাকে এখনো কোনো প্রতিযোগিতা টিমে যুক্ত করা হয়নি। অ্যাডমিন টিম সেট করলে এখানে পুরস্কার ও অবস্থান দেখতে পাবেন।</div>';
+    }
+
+    h += '<div class="card"><h2>📋 এই মাসের মেডিসিন অর্ডার ('+bn(d.orders.length)+')</h2>';
+    if(!d.orders.length) h += '<div style="color:var(--muted);font-size:.9rem">এই মাসে এখনো কোনো অর্ডার নেই।</div>';
+    d.orders.slice(0, 15).forEach(function(o){
+      var boxCount = (o.items||[]).reduce(function(s,i){ return s + (i.qty||0); }, 0);
+      var st = o.status==="confirmed" ? '<span class="badge b-ok">কনফার্ম (+★'+bn(o.totalPoints||0)+')</span>'
+             : o.status==="rejected" ? '<span class="badge b-no">বাতিল</span>'
+             : '<span class="badge b-pend">অপেক্ষমান (★'+bn(o.totalPoints||0)+')</span>';
+      var preview = (o.items||[]).map(function(i){ return i.name+" ("+bn(i.qty)+")"; }).slice(0,3).join(", ");
+      h += '<div class="row"><div><b>'+bn((o.items||[]).length)+'টি প্রোডাক্ট · '+bn(boxCount)+' বক্স</b>' +
+           '<small>'+esc(preview)+(o.items&&o.items.length>3?"...":"")+'</small></div>'+st+'</div>';
+    });
+    h += '</div>';
+  }
+
+  h += '</main>';
+  app.innerHTML = h;
+
+  document.getElementById("out").onclick = function(){ clearSession(); renderLogin(); };
+  var ob = document.getElementById("openBoard");
+  if(ob) ob.onclick = function(){ view = "board"; renderDashboard(); window.scrollTo(0,0); };
+  var bh = document.getElementById("backHome");
+  if(bh) bh.onclick = function(){ view = "home"; renderDashboard(); window.scrollTo(0,0); };
+
+  app.querySelectorAll(".prize img").forEach(function(im){
+    im.onclick = function(){
+      document.getElementById("zImg").src = im.src;
+      document.getElementById("zTitle").textContent = im.dataset.zoomTitle || "";
+      document.getElementById("zoom").classList.add("show");
+    };
+  });
+}
+
+if(getSession()){
+  loadDashboard();
+} else {
+  app.innerHTML = '<main><div class="card login-box" style="text-align:center;color:var(--muted)">লোড হচ্ছে...</div></main>';
+  auth.onAuthStateChanged(function(user){
+    if(loginBusy) return;
+    if(user) location.replace("admin.html");
+    else renderLogin();
+  });
+}
+</script>
 </body>
 </html>

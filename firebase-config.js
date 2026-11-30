@@ -1,73 +1,72 @@
-// firebase-config.js
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+// ====== Firebase সেটআপ (সব পেজ এই ফাইল ব্যবহার করবে) ======
+firebase.initializeApp({
+  apiKey: "AIzaSyCxHW413geYwBqmqewZDh5Ki86IaKzseo8",
+  authDomain: "skfproject-33c99.firebaseapp.com",
+  projectId: "skfproject-33c99",
+  storageBucket: "skfproject-33c99.firebasestorage.app",
+  messagingSenderId: "262431374214",
+  appId: "1:262431374214:web:c8de19c7b5155df55a4a07"
+});
+var db = firebase.firestore();
 
-// আপনার দেওয়া ফায়ারবেস কনফিগারেশন
-const firebaseConfig = {
-  apiKey: "AIzaSyBmLstWBNAT2fxqZj_WmVoQyLgmXQjSjWE",
-  authDomain: "parvez-app-gallery.firebaseapp.com",
-  databaseURL: "https://parvez-app-gallery-default-rtdb.firebaseio.com",
-  projectId: "parvez-app-gallery",
-  storageBucket: "parvez-app-gallery.firebasestorage.app",
-  messagingSenderId: "186454295571",
-  appId: "1:186454295571:web:111b561f7365932a826be6",
-  measurementId: "G-20GK999V62"
-};
+var WHATSAPP_NUMBER = "8801347527872";
 
-// ইনিশিয়ালাইজেশন
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+var PRODUCTS = [
+"Tems 20 mg","Tems 40 mg","Tems 80 mg","Tems A 40/5","Tems A 80/5","Tems Plus 40/12.5","Tems Plus 80/12.5",
+"Cardobis 1.25 mg","Cardobis 2.5 mg","Cardobis 5 mg","Cardobis M 2.5/5","Cardobis M 5/5","Cardobis Plus 2.5/6.25","Cardobis Plus 5/6.25",
+"Olmesta 10 mg","Olmesta 20 mg","Olmesta 40 mg","Olmesta M 20/5","Olmesta M 40/5","Olmesta Plus 20/12.5",
+"Amlevo 2.5 mg","Amlevo 5 mg","Cilny 5 mg","Cilny 10 mg","Sympres 0.2 mg","Sympres 0.3 mg",
+"Arnis 50","Arnis 100","Rivarox 2.5 mg","Rivarox 10 mg","Rivarox 15 mg","Rivarox 20 mg","GTN 2.6 SR","Noclog 75 mg","Cardimet MR 35 mg","Tolvan 15 mg",
+"Enorin 40 mg","Enorin 60 mg","Enorin 80 mg","NoPlag 60 mg","NoPlag 90 mg","Dezide 50/25","Edenil","Sentix 0.5 mg","Sentix 1 mg","Sidopin 5 mg",
+"Emazid 10 mg","Emazid 25 mg","Emazid L 10/5","Emazid L 25/5","Emazid M 5/500","Emazid M 12.5/500","Ligazid 5 mg",
+"Ligazid M 2.5/500","Ligazid M 2.5/850","Ligazid M 2.5/1000","Vigamet 50/500","Vigamet 50/800",
+"Glikazid 30 mg","Glikazid 60 mg","Glikazid 80 mg","Glunor 500 mg","Glunor 850 mg","Glunor 500 mg XR","Sitazid M 50/500","Insumin 500 mg",
+"piozid 15mg","Tenazid 20mg","Ridiva 5mg","Ridiva 7.5mg","Tenalase 50mg injection","exoren 1.25mg","exoren 2.5mg","exoren 5mg",
+"Zepter 2.5 mg","Zepter 5 mg","Zepter 7.5 mg","Aldorin 50 mg","Cifibet 100mg","surliv 150mg","surliv300mg","Duoliv 5mg","Duoliv 10mg",
+"resmit 80mg","resmit 100mg","oroxat 20mg","oroxat 50mg","oroxat 100mg","hemocrit 3000 inj","hemocrit 5000 inj","hemocrit 2000inj",
+"Dephos 500mg","Defalix 65 inj","Renfit 10mg","Renfit 20mg","Fericit 210mg","Vincet 5mg","creston 10mg","lipicon 10mg","cardon 50mg"
+].map(function(p){ return p.trim(); });
 
-/**
- * এক্সেস কন্ট্রোল ফাংশন
- * এটি চেক করবে ইউজার লগইন আছে কিনা এবং তার সঠিক রোল (mso/chemist) আছে কিনা।
- */
-export function checkAccess(requiredRole) {
-    onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            // যদি লগইন না থাকে এবং বর্তমান পেজটি ইনডেক্স না হয়, তবে লগইনে পাঠাবে
-            if (!window.location.pathname.includes('index.html') && 
-                !window.location.pathname.includes('qr-scanner.html') &&
-                !window.location.pathname.includes('chemist-dashboard.html')) {
-                window.location.href = 'index.html';
-            }
-            return;
-        }
+function bn(n){ return String(n).replace(/\d/g, function(d){ return "০১২৩৪৫৬৭৮৯"[d]; }); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 
-        try {
-            const userDoc = await getDoc(doc(db, "users", user.uid));
-            if (userDoc.exists()) {
-                const userData = userDoc.data();
-                
-                // লোকাল স্টোরেজে তথ্য আপডেট করা
-                localStorage.setItem('userUid', user.uid);
-                localStorage.setItem('userRole', userData.role);
-
-                // রোল চেক করা (যদি এমএসও পেজে অন্য কেউ ঢুকতে চায়)
-                if (requiredRole && userData.role !== requiredRole) {
-                    alert("আপনার এই পেজটি দেখার অনুমতি নেই!");
-                    window.location.href = 'index.html';
-                }
-            }
-        } catch (error) {
-            console.error("Access Error:", error);
-        }
-    });
+// চলতি মাস (offset=0) বা গত মাস (offset=-1) — নতুন মাস শুরু হলে কয়েন নিজে থেকেই ০ হয়ে যায়
+function monthKey(offset){
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth() + (offset || 0), 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 }
 
-/**
- * লগআউট ফাংশন
- */
-export function handleLogout() {
-    signOut(auth).then(() => {
-        localStorage.clear();
-        sessionStorage.clear();
-        window.location.href = 'index.html';
-    }).catch((error) => {
-        console.error("Logout Error:", error);
-    });
+function monthLabelBn(offset){
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth() + (offset || 0), 1);
+  var m = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  return m[d.getMonth()] + " " + bn(d.getFullYear());
 }
 
-export { auth, db, signInWithEmailAndPassword };
+function daysLeftInMonth(){
+  var d = new Date();
+  var lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return lastDay - d.getDate() + 1;
+}
+
+// কেমিস্ট লগইন সেশন
+function getSession(){
+  try { return JSON.parse(localStorage.getItem("chemist_session") || "null"); }
+  catch(e){ return null; }
+}
+function setSession(u){ localStorage.setItem("chemist_session", JSON.stringify(u)); }
+function clearSession(){ localStorage.removeItem("chemist_session"); }
+
+// চলতি মাসের অর্জিত ও অপেক্ষমান কয়েন
+async function getCoins(cid, mKey){
+  var m = mKey || monthKey();
+  var snap = await db.collection("orders").where("cid","==",cid).where("month","==",m).get();
+  var earned = 0, pending = 0;
+  snap.forEach(function(d){
+    var o = d.data();
+    if (o.status === "confirmed") earned += o.totalPoints || 0;
+    else if (o.status === "pending") pending += o.totalPoints || 0;
+  });
+  return { earned: earned, pending: pending, balance: earned };
+}

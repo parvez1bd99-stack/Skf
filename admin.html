@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f3d2a">
+<title>অ্যাডমিন প্যানেল</title>
+<style>
+:root{--deep:#0f3d2a;--leaf:#128c4a;--mint:#e3f1e8;--paper:#f5faf6;--card:#fff;--ink:#12261b;--muted:#4a6355;--line:#c3d9ca;--red:#c0392b;--sun-soft:#fbf1da;--sun-ink:#7a5a12;color-scheme:light only}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5;padding-top:env(safe-area-inset-top,0px)}
+header{background:var(--deep);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:1.05rem;margin:0}
+header button{background:transparent;color:#cfe7d7;border:1px solid #3d6b55;border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.tabs{display:flex;background:#154f37;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:transparent;color:#bfe0cd;padding:10px 13px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:#fff;border-bottom-color:#68e39a;background:rgba(255,255,255,.08)}
+main{max-width:700px;margin:0 auto;padding:16px 14px 90px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);margin-bottom:8px}
+label.lbl{display:block;font-size:.82rem;color:var(--muted);margin:4px 0 3px;font-weight:600}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--leaf);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:var(--mint);color:var(--deep)}
+.btn.red{background:#fdeceb;color:var(--red)}
+.btn.full{width:100%;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.date-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.date-bar input[type=date]{flex:1;min-width:155px;margin:0;padding:8px 10px}
+.date-bar .btn{padding:8px 12px;font-size:.86rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.stat small{display:block;color:var(--muted);font-size:.82rem}
+.stat b{display:block;font-size:1.45rem;color:var(--deep);margin-top:2px}
+.stat.warn{background:var(--sun-soft);border-color:#ecd49b}
+.stat.warn b{color:var(--sun-ink)}
+.item h3{margin:0;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.87rem}
+.cred{display:inline-block;background:var(--mint);border-radius:8px;padding:2px 10px;font-family:ui-monospace,monospace;margin:6px 6px 4px 0;font-size:.86rem}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts .btn{padding:6px 12px;font-size:.86rem}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.t-pend{background:var(--sun-soft);color:var(--sun-ink)}
+.t-ok{background:var(--mint);color:var(--leaf)}
+.t-no{background:#fdeceb;color:var(--red)}
+.t-team{background:#e0f2fe;color:#075985}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.top h2{margin:0;font-size:1.08rem}
+.pills{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.pills button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:.84rem;cursor:pointer}
+.pills button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.center{max-width:380px;margin:12vh auto 0}
+.pt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pt-row:last-child{border-bottom:0}
+.pt-row .mname{flex:1;min-width:0}
+.pt-row input{width:76px;margin:0;text-align:center;padding:6px}
+.mini{border:0;border-radius:8px;padding:6px 9px;font:inherit;font-size:.8rem;cursor:pointer;background:var(--mint);color:var(--deep);font-weight:600}
+.mini.del{background:#fdeceb;color:var(--red)}
+.win-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.win-row:last-child{border-bottom:0}
+.win-row.top3{background:#f8fcf9;margin:0 -8px;padding:9px 8px;border-radius:10px}
+.prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prize-mini{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:.8rem;background:#fafdfb}
+.prize-mini img{width:100%;height:56px;object-fit:contain;border-radius:6px;background:#fff;display:block;margin-bottom:4px}
+.img-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.img-box{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper);flex:none}
+.img-box img{width:100%;height:100%;object-fit:cover;display:block}
+.img-box button{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(192,57,43,.92);color:#fff;font-size:.7rem;cursor:pointer;line-height:1;padding:0}
+.sum-box{background:#f7fcf9;border:1px dashed var(--leaf)}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"><div class="center card" style="text-align:center;color:var(--muted)">লোড হচ্ছে...</div></div>
+<div id="msg"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+var auth = firebase.auth();
+var app = document.getElementById("app");
+var tab = "home", chemists = [], orders = [], prevOrders = [], teams = [], meds = [], points = {}, settings = {};
+var filter = "", medFilter = "", ordFilter = "all", teamFilter = "all", monthOffset = 0;
+var ordDate = todayKey(), showDaySum = false;
+var editId = null, editTeamId = null, editMedIdx = null;
+var teamImgs = { p1: "", p2: "", p3: "" };
+
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function orderDateKey(t){
+  if(!t || !t.seconds) return todayKey();
+  var d = new Date(t.seconds * 1000);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmtDateKeyBn(k){
+  if(!k) return "সব তারিখ";
+  var p = k.split("-");
+  return bn(Number(p[2])) + "/" + bn(Number(p[1])) + "/" + bn(p[0]);
+}
+function sec(t){ return (t && t.seconds) ? t.seconds : 0; }
+function validImg(s){ return typeof s === "string" && s.indexOf("data:image/") === 0; }
+function fmtDate(t){
+  if(!t || !t.seconds) return "";
+  var d = new Date(t.seconds*1000);
+  return bn(d.getDate())+"/"+bn(d.getMonth()+1)+" · "+bn(String(d.getHours()).padStart(2,"0"))+":"+bn(String(d.getMinutes()).padStart(2,"0"));
+}
+function toast(t){ var m=document.getElementById("msg"); m.textContent=t; m.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(function(){m.style.display="none"},2400); }
+function genPass(){ return String(Math.floor(100000+Math.random()*900000)); }
+function genId(){ return "ch"+String(Math.floor(1000+Math.random()*9000)); }
+function v(i){ return document.getElementById(i).value.trim(); }
+function findChemist(id){ return chemists.filter(function(c){ return c.id===id; })[0]; }
+function findTeam(id){ return teams.filter(function(t){ return t.id===id; })[0]; }
+
+function compressImg(file){
+  return new Promise(function(resolve, reject){
+    var rd = new FileReader();
+    rd.onerror = reject;
+    rd.onload = function(ev){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        function draw(maxSide, q){
+          var w = img.width, h = img.height;
+          if(w > maxSide || h > maxSide){
+            if(w >= h){ h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          return c.toDataURL("image/jpeg", q);
+        }
+        var out = draw(420, 0.65);
+        if(out.length > 85000) out = draw(320, 0.52);
+        resolve(out);
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+
+auth.onAuthStateChanged(function(user){
+  if(user) loadAll();
+  else location.replace("index.html");
+});
+
+async function loadAll(){
+  try{
+    var curM = monthKey(0), prevM = monthKey(-1);
+    var res = await Promise.all([
+      db.collection("orders").where("month","==",curM).get(),
+      db.collection("orders").where("month","==",prevM).get(),
+      db.collection("store").get(),
+      db.collection("config").doc("points").get(),
+      db.collection("config").doc("medicines").get(),
+      db.collection("chemists").get(),
+      db.collection("config").doc("settings").get(),
+      db.collection("config").doc("team_members").get()
+    ]);
+
+    orders = []; res[0].forEach(function(d){ var x=d.data(); x._id=d.id; orders.push(x); });
+    orders.sort(function(a,b){ return sec(b.createdAt)-sec(a.createdAt); });
+
+    prevOrders = []; res[1].forEach(function(d){ var x=d.data(); x._id=d.id; prevOrders.push(x); });
+    prevOrders.sort(function(a,b){ return sec(b.createdAt)-sec(a.createdAt); });
+
+    teams = [];
+    res[2].forEach(function(d){
+      var x = d.data();
+      if(x.type === "team"){ x.id = d.id; teams.push(x); }
+    });
+    teams.sort(function(a,b){ return (Number(a.order)||999) - (Number(b.order)||999) || (a.name||"").localeCompare(b.name||""); });
+
+    points = res[3].exists ? res[3].data() : {};
+
+    if(res[4].exists && Array.isArray(res[4].data().list)){
+      meds = res[4].data().list;
+    } else {
+      meds = PRODUCTS.map(function(p){ return { name: p, pts: Number(points[p]||0), active: true }; });
+    }
+
+    chemists = []; res[5].forEach(function(d){ chemists.push(d.data()); });
+    chemists.sort(function(a,b){ return (a.shop||"").localeCompare(b.shop||""); });
+
+    settings = res[6].exists ? res[6].data() : {};
+
+    if((!res[7].exists || !res[7].data().members) && chemists.length){
+      syncTeamMembers().catch(function(){});
+    }
+
+    renderShell();
+  }catch(e){
+    var em = auth.currentUser ? auth.currentUser.email : "";
+    app.innerHTML = '<div class="center card">' +
+      '<h3 style="margin-top:0;color:var(--red)">অনুমতি নেই বা সংযোগ সমস্যা</h3>' +
+      '<p class="meta">আপনার লগইন করা ইমেইলটি (<b>'+esc(em)+'</b>) Firestore Rules-এ অ্যাডমিন হিসেবে হুবহু সেট করা ও Publish করা আছে কিনা যাচাই করুন।</p>' +
+      '<p class="meta" style="color:var(--red);word-break:break-word">ত্রুটি: '+esc(e.message)+'</p>' +
+      '<button class="btn red full" id="out">লগআউট করুন</button></div>';
+  }
+}
+
+async function syncTeamMembers(){
+  var members = {};
+  chemists.forEach(function(c){
+    if(c.active !== false && c.id){
+      members[c.id] = { shop: c.shop || "", teamId: c.teamId || "" };
+    }
+  });
+  await db.collection("config").doc("team_members").set({ members: members });
+}
+
+async function saveMedsToDb(){
+  var ptsMap = {};
+  meds.forEach(function(m){ ptsMap[m.name] = Number(m.pts||0); });
+  await Promise.all([
+    db.collection("config").doc("medicines").set({ list: meds }),
+    db.collection("config").doc("points").set(ptsMap)
+  ]);
+}
+
+function shellHead(){
+  var pendOrd = orders.filter(function(o){ return o.status==="pending"; }).length;
+  return '<header><h1>অ্যাডমিন ('+monthLabelBn(0)+')</h1><button id="out">লগআউট</button></header>' +
+    '<div class="tabs">' +
+    '<button data-tab="home" class="'+(tab==="home"?"on":"")+'">হোম ও বিজয়ী</button>' +
+    '<button data-tab="orders" class="'+(tab==="orders"?"on":"")+'">অর্ডার'+(pendOrd?' ('+bn(pendOrd)+')':'')+'</button>' +
+    '<button data-tab="teams" class="'+(tab==="teams"?"on":"")+'">টিম ও গিফট</button>' +
+    '<button data-tab="meds" class="'+(tab==="meds"?"on":"")+'">মেডিসিন</button>' +
+    '<button data-tab="chemists" class="'+(tab==="chemists"?"on":"")+'">কেমিস্ট</button>' +
+    '<button data-tab="settings" class="'+(tab==="settings"?"on":"")+'">সেটিংস</button>' +
+    '</div>';
+}
+
+function renderShell(){
+  if(tab==="home") renderHome();
+  else if(tab==="orders") renderOrders();
+  else if(tab==="teams") renderTeams();
+  else if(tab==="meds") renderMeds();
+  else if(tab==="chemists") renderChemists();
+  else renderSettings();
+}
+
+// ---------- ১. হোম ও বিজয়ী তালিকা ----------
+function renderHome(){
+  var list = monthOffset === 0 ? orders : prevOrders;
+  var pendOrd = orders.filter(function(o){ return o.status==="pending"; }).length;
+  var confOrd = list.filter(function(o){ return o.status==="confirmed"; });
+  var totalCoins = confOrd.reduce(function(s,o){ return s+(o.totalPoints||0); }, 0);
+
+  var ptsByCid = {};
+  confOrd.forEach(function(o){
+    ptsByCid[o.cid] = (ptsByCid[o.cid] || 0) + (o.totalPoints || 0);
+  });
+
+  var h = shellHead() + '<main><div class="top"><h2>ফলাফল: '+monthLabelBn(monthOffset)+'</h2><button class="btn ghost" id="ref">রিফ্রেশ</button></div>' +
+    '<div class="pills">' +
+      '<button data-mo="0" class="'+(monthOffset===0?"on":"")+'">চলতি মাস ('+monthLabelBn(0)+')</button>' +
+      '<button data-mo="-1" class="'+(monthOffset===-1?"on":"")+'">গত মাস ('+monthLabelBn(-1)+')</button>' +
+    '</div>' +
+    '<div class="grid2">' +
+      '<div class="stat '+(pendOrd?'warn':'')+'" data-go="orders"><small>অপেক্ষমান অর্ডার</small><b>'+bn(pendOrd)+'</b></div>' +
+      '<div class="stat" data-go="teams"><small>মোট টিম</small><b>'+bn(teams.length)+'</b></div>' +
+      '<div class="stat" data-go="chemists"><small>মোট কেমিস্ট</small><b>'+bn(chemists.length)+'</b></div>' +
+      '<div class="stat" data-go="orders"><small>কনফার্ম কয়েন</small><b>★ '+bn(totalCoins)+'</b></div>' +
+    '</div>';
+
+  if(!teams.length){
+    h += '<div class="card"><div class="meta" style="margin-bottom:8px">এখনো কোনো টিম তৈরি করা হয়নি। আগে "টিম ও গিফট" থেকে টিম ও ১ম-২য়-৩য় পুরস্কার যোগ করুন।</div>' +
+         '<button class="btn" data-go="teams">+ টিম তৈরি করুন</button></div>';
+  }
+
+  teams.forEach(function(t){
+    var members = chemists.filter(function(c){ return c.active !== false && c.teamId === t.id; }).map(function(c){
+      return { cid: c.id, shop: c.shop, address: c.address || "", phone: c.phone || "", pts: ptsByCid[c.id] || 0 };
+    });
+    members.sort(function(a,b){ return b.pts - a.pts; });
+
+    var prizeList = [t.p1Name || "১ম গিফট", t.p2Name || "২য় গিফট", t.p3Name || "৩য় গিফট"];
+    h += '<div class="card"><div class="top"><h3 style="margin:0">🏆 '+esc(t.name)+'</h3><span class="meta">'+bn(members.length)+' জন কেমিস্ট</span></div>';
+    if(!members.length){
+      h += '<div class="meta">এই টিমে এখনো কোনো কেমিস্ট যুক্ত করা হয়নি।</div>';
+    }
+    members.forEach(function(m, idx){
+      var pos = idx + 1;
+      var medal = pos===1 ? "🥇 ১ম" : pos===2 ? "🥈 ২য়" : pos===3 ? "🥉 ৩য়" : bn(pos)+"তম";
+      var pName = pos <= 3 ? prizeList[pos-1] : "";
+      h += '<div class="win-row'+(pos<=3?' top3':'')+'">' +
+           '<div><b>'+medal+' · '+esc(m.shop)+'</b>' +
+           (pos<=3 && m.pts>0 ? ' <span class="tag t-ok">🎁 '+esc(pName)+'</span>' : '') +
+           '<div class="meta">'+(m.address?'📍 '+esc(m.address)+(m.phone?' · ':''):'')+(m.phone?'📞 '+esc(m.phone):'')+'</div></div>' +
+           '<b>★ '+bn(m.pts)+'</b></div>';
+    });
+    h += '</div>';
+  });
+
+  app.innerHTML = h + '</main>';
+}
+
+// ---------- ২. অর্ডার কনফার্ম ও তারিখ ফিল্টার ----------
+function renderOrders(){
+  var tk = todayKey();
+  var source = ordDate ? orders.concat(prevOrders) : orders;
+  var byDate = ordDate ? source.filter(function(o){ return orderDateKey(o.createdAt) === ordDate; }) : source;
+  var shown = byDate.filter(function(o){ return ordFilter==="all" ? true : o.status===ordFilter; });
+  var totalPendMonth = orders.filter(function(o){ return o.status==="pending"; }).length;
+
+  var h = shellHead() + '<main><div class="top"><h2>অর্ডার: '+fmtDateKeyBn(ordDate)+' ('+bn(shown.length)+')</h2><button class="btn ghost" id="ref">রিফ্রেশ</button></div>' +
+    '<div class="date-bar">' +
+      '<input type="date" id="ordDate" value="'+esc(ordDate)+'" aria-label="তারিখ বাছাই করুন">' +
+      '<button class="btn '+(ordDate===tk?'':'ghost')+'" data-oday="today">আজ</button>' +
+      '<button class="btn '+(ordDate===""?'':'ghost')+'" data-oday="all">সব তারিখ</button>' +
+      '<button class="btn ghost" id="toggleSum">📊 মোট হিসাব</button>' +
+    '</div>' +
+    '<div class="pills">' +
+      '<button data-of="all" class="'+(ordFilter==="all"?"on":"")+'">সব ('+bn(byDate.length)+')</button>' +
+      '<button data-of="pending" class="'+(ordFilter==="pending"?"on":"")+'">অপেক্ষমান ('+bn(byDate.filter(function(o){return o.status==="pending";}).length)+')</button>' +
+      '<button data-of="confirmed" class="'+(ordFilter==="confirmed"?"on":"")+'">কনফার্ম ('+bn(byDate.filter(function(o){return o.status==="confirmed";}).length)+')</button>' +
+    '</div>';
+
+  // কোম্পানি সাইটে সাবমিটের জন্য মোট বক্স হিসাব
+  var sumText = "";
+  if(showDaySum && shown.length){
+    var medMap = {};
+    shown.forEach(function(o){
+      if(ordFilter==="all" && o.status==="rejected") return;
+      (o.items||[]).forEach(function(i){
+        medMap[i.name] = (medMap[i.name] || 0) + (i.qty || 0);
+      });
+    });
+    var sumKeys = Object.keys(medMap).sort();
+    h += '<div class="card sum-box"><div class="top"><b>📋 '+fmtDateKeyBn(ordDate)+' — মোট প্রোডাক্ট হিসাব</b>' +
+         (sumKeys.length ? '<button class="mini" id="copySum">কপি করুন</button>' : '') + '</div>';
+    if(!sumKeys.length){
+      h += '<div class="meta">কোনো কার্যকর অর্ডার নেই।</div>';
+    } else {
+      var lines = [];
+      sumKeys.forEach(function(k, idx){
+        lines.push(bn(idx+1)+". "+k+" — "+bn(medMap[k])+" বক্স");
+        h += '<div class="meta"><b>'+bn(idx+1)+'. '+esc(k)+'</b> — '+bn(medMap[k])+' বক্স</div>';
+      });
+      sumText = lines.join("\n");
+    }
+    h += '</div>';
+  }
+
+  if(!shown.length){
+    h += '<div class="card meta">এই তারিখে ('+fmtDateKeyBn(ordDate)+') কোনো অর্ডার নেই।' +
+         (ordDate && totalPendMonth ? ' <br>💡 চলতি মাসে মোট <b>'+bn(totalPendMonth)+'টি</b> অপেক্ষমান অর্ডার আছে—দেখতে <b>"সব তারিখ"</b> চাপুন।' : '') +
+         '</div>';
+  }
+
+  shown.forEach(function(o){
+    var ch = findChemist(o.cid);
+    var tm = ch && ch.teamId ? findTeam(ch.teamId) : null;
+    var st = o.status==="confirmed" ? '<span class="tag t-ok">কনফার্ম</span>'
+           : o.status==="rejected" ? '<span class="tag t-no">বাতিল</span>'
+           : '<span class="tag t-pend">অপেক্ষমান</span>';
+    var itemsHtml = (o.items||[]).map(function(i){ return esc(i.name)+' — '+bn(i.qty)+' বক্স (★'+bn((i.pts||0)*i.qty)+')'; }).join("<br>");
+    h += '<div class="card"><div class="top"><div><b>'+esc(o.shop)+'</b> <span class="meta">('+esc(o.cid)+')</span>' +
+         (tm ? ' <span class="tag t-team">'+esc(tm.name)+'</span>' : '') +
+         (ch && ch.address ? '<div class="meta">📍 '+esc(ch.address)+'</div>' : '') +
+         '<div class="meta">'+fmtDate(o.createdAt)+'</div></div>'+st+'</div>' +
+         '<div class="meta" style="margin:6px 0">'+itemsHtml+'</div>' +
+         '<div><b>মোট কয়েন: ★ '+bn(o.totalPoints||0)+'</b></div>';
+    if(o.status==="pending"){
+      h += '<div class="acts"><button class="btn" data-ok="'+esc(o._id)+'">✓ কনফার্ম করুন</button>' +
+           '<button class="btn red" data-no="'+esc(o._id)+'">✕ বাতিল</button></div>';
+    }
+    h += '</div>';
+  });
+  app.innerHTML = h + '</main>';
+
+  var di = document.getElementById("ordDate");
+  if(di){ di.onchange = function(e){ ordDate = e.target.value; renderOrders(); }; }
+  var cp = document.getElementById("copySum");
+  if(cp){
+    cp.onclick = function(){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(sumText).then(function(){ toast("তালিকা কপি হয়েছে!"); });
+      } else {
+        prompt("কপি করতে Ctrl+C চাপুন:", sumText);
+      }
+    };
+  }
+}
+
+// ---------- ৩. টিম ও গিফট ম্যানেজমেন্ট ----------
+function renderTeams(){
+  var h = shellHead() + '<main><div class="top"><h2>টিম ও পুরস্কার ('+bn(teams.length)+')</h2><button class="btn" id="addTm">+ নতুন টিম</button></div>';
+  if(!teams.length) h += '<div class="card meta">কোনো টিম নেই। যেমন: "টিম এ (বড়)", "টিম বি (ছোট)" তৈরি করে ১ম-২য়-৩য় পুরস্কার সেট করুন।</div>';
+  teams.forEach(function(t){
+    var cnt = chemists.filter(function(c){ return c.active!==false && c.teamId===t.id; }).length;
+    h += '<div class="card"><div class="top"><div><b>'+esc(t.name)+'</b><div class="meta">'+bn(cnt)+' জন কেমিস্ট</div></div></div>' +
+         '<div class="prize-grid">' +
+           '<div class="prize-mini">'+(validImg(t.p1Img)?'<img src="'+t.p1Img+'" alt="">':'')+'<b>🥇 ১ম</b><br>'+esc(t.p1Name||"—")+'</div>' +
+           '<div class="prize-mini">'+(validImg(t.p2Img)?'<img src="'+t.p2Img+'" alt="">':'')+'<b>🥈 ২য়</b><br>'+esc(t.p2Name||"—")+'</div>' +
+           '<div class="prize-mini">'+(validImg(t.p3Img)?'<img src="'+t.p3Img+'" alt="">':'')+'<b>🥉 ৩য়</b><br>'+esc(t.p3Name||"—")+'</div>' +
+         '</div>' +
+         '<div class="acts"><button class="btn ghost" data-te="'+esc(t.id)+'">এডিট</button>' +
+         '<button class="btn red" data-td="'+esc(t.id)+'">ডিলিট</button></div></div>';
+  });
+  app.innerHTML = h + '</main>';
+}
+
+function drawTeamImgBoxes(){
+  ["p1","p2","p3"].forEach(function(k){
+    var box = document.getElementById("box_"+k);
+    var src = teamImgs[k];
+    box.innerHTML = validImg(src)
+      ? '<div class="img-box"><img src="'+src+'" alt=""><button type="button" data-rmti="'+k+'">✕</button></div>'
+      : '';
+  });
+}
+
+function renderTeamForm(){
+  var t = editTeamId ? findTeam(editTeamId) : { name:"", order: teams.length+1, p1Name:"", p1Img:"", p2Name:"", p2Img:"", p3Name:"", p3Img:"" };
+  teamImgs = { p1: t.p1Img || "", p2: t.p2Img || "", p3: t.p3Img || "" };
+
+  app.innerHTML = '<header><h1>'+(editTeamId?'টিম এডিট':'নতুন টিম তৈরি')+'</h1><button id="tback">← ফিরুন</button></header>' +
+    '<main><div class="card">' +
+    '<div class="row">' +
+      '<div style="flex:3"><label class="lbl">টিমের নাম</label><input id="tName" placeholder="যেমন: টিম এ (বড় ফার্মেসি)" value="'+esc(t.name)+'"></div>' +
+      '<div><label class="lbl">ক্রম নম্বর</label><input id="tOrd" type="number" min="1" value="'+(t.order||1)+'"></div>' +
+    '</div>' +
+    '<label class="lbl">🥇 ১ম পুরস্কারের নাম</label><input id="p1Name" placeholder="যেমন: রাইস কুকার" value="'+esc(t.p1Name||"")+'">' +
+    '<div class="img-pick"><div id="box_p1"></div><input type="file" accept="image/*" data-tpick="p1" style="margin:0"></div>' +
+    '<label class="lbl">🥈 ২য় পুরস্কারের নাম</label><input id="p2Name" placeholder="যেমন: ইলেকট্রিক কেটলি" value="'+esc(t.p2Name||"")+'">' +
+    '<div class="img-pick"><div id="box_p2"></div><input type="file" accept="image/*" data-tpick="p2" style="margin:0"></div>' +
+    '<label class="lbl">🥉 ৩য় পুরস্কারের নাম</label><input id="p3Name" placeholder="যেমন: ডিনার সেট" value="'+esc(t.p3Name||"")+'">' +
+    '<div class="img-pick"><div id="box_p3"></div><input type="file" accept="image/*" data-tpick="p3" style="margin:0"></div>' +
+    '<button class="btn full" id="tSave">টিম ও পুরস্কার সেভ করুন</button></div></main>';
+
+  drawTeamImgBoxes();
+
+  document.querySelectorAll("input[data-tpick]").forEach(function(inp){
+    inp.onchange = async function(e){
+      var f = e.target.files && e.target.files[0]; if(!f) return;
+      var k = inp.dataset.tpick;
+      var btn = document.getElementById("tSave");
+      btn.disabled = true; btn.textContent = "ছবি কমপ্রেস হচ্ছে...";
+      try{
+        teamImgs[k] = await compressImg(f);
+        drawTeamImgBoxes();
+      }catch(err){ toast("ছবি প্রসেস হয়নি"); }
+      e.target.value = "";
+      btn.disabled = false; btn.textContent = "টিম ও পুরস্কার সেভ করুন";
+    };
+  });
+
+  document.querySelector("main").onclick = function(e){
+    var rm = e.target.closest("button[data-rmti]");
+    if(rm){ teamImgs[rm.dataset.rmti] = ""; drawTeamImgBoxes(); }
+  };
+
+  document.getElementById("tback").onclick = renderTeams;
+  document.getElementById("tSave").onclick = async function(){
+    var o = {
+      type: "team",
+      name: v("tName"),
+      order: Number(v("tOrd")) || 1,
+      p1Name: v("p1Name"), p1Img: teamImgs.p1,
+      p2Name: v("p2Name"), p2Img: teamImgs.p2,
+      p3Name: v("p3Name"), p3Img: teamImgs.p3
+    };
+    if(!o.name) return toast("টিমের নাম দিন");
+    var btn = document.getElementById("tSave");
+    btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
+    try{
+      if(editTeamId) await db.collection("store").doc(editTeamId).set(o);
+      else await db.collection("store").add(o);
+      toast("টিম সেভ হয়েছে"); loadAll();
+    }catch(err){
+      toast("সেভ করতে সমস্যা হয়েছে");
+      btn.disabled = false; btn.textContent = "টিম ও পুরস্কার সেভ করুন";
+    }
+  };
+}
+
+// ---------- ৪. মেডিসিন অ্যাড ও কয়েন সেট ----------
+function renderMeds(){
+  var h = shellHead() + '<main><div class="top"><h2>মেডিসিন ও বক্স কয়েন ('+bn(meds.length)+')</h2>' +
+    '<div style="display:flex;gap:6px"><button class="btn ghost" id="addMed">+ নতুন মেডিসিন</button><button class="btn" id="saveMeds">সেভ করুন</button></div></div>' +
+    '<input id="medSrch" placeholder="মেডিসিন খুঁজুন..." value="'+esc(medFilter)+'"><div class="card">';
+  var t = medFilter.toLowerCase(), cnt = 0;
+  meds.forEach(function(m, i){
+    if(t && m.name.toLowerCase().indexOf(t)<0) return;
+    cnt++;
+    h += '<div class="pt-row">' +
+      '<div class="mname"><b>'+esc(m.name)+'</b>'+(m.active===false?' <span class="tag t-no">বন্ধ</span>':'')+'</div>' +
+      '<input type="number" min="0" data-mpt="'+i+'" value="'+(m.pts||0)+'" title="প্রতি বক্স কয়েন">' +
+      '<button class="mini" data-me="'+i+'">এডিট</button>' +
+      '<button class="mini del" data-md="'+i+'">✕</button>' +
+      '</div>';
+  });
+  if(!cnt) h += '<div class="meta">কোনো মেডিসিন পাওয়া যায়নি।</div>';
+  h += '</div></main>';
+  app.innerHTML = h;
+  document.getElementById("medSrch").oninput = function(e){
+    medFilter = e.target.value; renderMeds();
+    var el = document.getElementById("medSrch"); el.focus(); el.setSelectionRange(medFilter.length, medFilter.length);
+  };
+}
+
+function renderMedForm(){
+  var m = editMedIdx!==null ? meds[editMedIdx] : { name: "", pts: 0, active: true };
+  app.innerHTML = '<header><h1>'+(editMedIdx!==null?'মেডিসিন এডিট':'নতুন মেডিসিন যোগ করুন')+'</h1><button id="mback">← ফিরুন</button></header>' +
+    '<main><div class="card">' +
+    '<label class="lbl">মেডিসিনের নাম</label><input id="mName" placeholder="যেমন: Napa 500 mg" value="'+esc(m.name)+'">' +
+    '<label class="lbl">প্রতি বক্স অর্ডারে কয়েন</label><input id="mPts" type="number" min="0" placeholder="যেমন: 5" value="'+(m.pts||0)+'">' +
+    '<label class="lbl">অবস্থা</label><select id="mAct"><option value="1"'+(m.active!==false?' selected':'')+'>চালু (অর্ডার পেজে দেখাবে)</option><option value="0"'+(m.active===false?' selected':'')+'>বন্ধ (লুকানো থাকবে)</option></select>' +
+    '<button class="btn full" id="mSave">সেভ করুন</button></div></main>';
+  document.getElementById("mback").onclick = renderMeds;
+  document.getElementById("mSave").onclick = async function(){
+    var obj = { name: v("mName"), pts: Math.max(0, Number(v("mPts"))||0), active: v("mAct")==="1" };
+    if(!obj.name) return toast("মেডিসিনের নাম দিন");
+    if(editMedIdx!==null) meds[editMedIdx] = obj;
+    else meds.unshift(obj);
+    await saveMedsToDb();
+    toast("মেডিসিন সেভ হয়েছে");
+    renderMeds();
+  };
+}
+
+// ---------- ৫. কেমিস্ট লিস্ট ও টিম বদলি ----------
+function renderChemists(){
+  var h = shellHead() + '<main><div class="top"><h2>কেমিস্ট তালিকা ('+bn(chemists.length)+')</h2><button class="btn" id="add">+ নতুন কেমিস্ট</button></div>' +
+    '<div class="pills"><button data-tf="all" class="'+(teamFilter==="all"?"on":"")+'">সবাই</button>' +
+    '<button data-tf="none" class="'+(teamFilter==="none"?"on":"")+'">টিম ছাড়া</button>';
+  teams.forEach(function(tm){
+    h += '<button data-tf="'+esc(tm.id)+'" class="'+(teamFilter===tm.id?"on":"")+'">'+esc(tm.name)+'</button>';
+  });
+  h += '</div><input id="srch" placeholder="নাম / ঠিকানা / আইডি / মোবাইল দিয়ে খুঁজুন" value="'+esc(filter)+'">';
+
+  var t = filter.toLowerCase(), shown = 0;
+  chemists.forEach(function(c){
+    if(teamFilter==="none" && c.teamId) return;
+    if(teamFilter!=="all" && teamFilter!=="none" && c.teamId!==teamFilter) return;
+    if(t && (c.shop+" "+(c.address||"")+" "+c.id+" "+c.phone).toLowerCase().indexOf(t)<0) return;
+    shown++;
+    var tm = c.teamId ? findTeam(c.teamId) : null;
+    h += '<div class="card item"><h3>'+esc(c.shop)+' ' +
+      (tm ? '<span class="tag t-team">'+esc(tm.name)+'</span> ' : '<span class="tag t-pend">টিম নেই</span> ') +
+      (c.active===false?'<span class="tag t-no">বন্ধ</span>':'')+'</h3>' +
+      '<div class="meta">'+esc(c.owner||"")+(c.owner&&c.phone?" · ":"")+esc(c.phone||"")+'</div>' +
+      (c.address ? '<div class="meta">📍 '+esc(c.address)+'</div>' : '') +
+      '<span class="cred">আইডি: '+esc(c.id)+'</span><span class="cred">পাস: '+esc(c.password)+'</span>' +
+      '<div class="acts"><button class="btn ghost" data-e="'+esc(c.id)+'">এডিট / টিম ও পাসওয়ার্ড বদল</button>' +
+      '<button class="btn ghost" data-r="'+esc(c.id)+'">অটো পাসওয়ার্ড</button>' +
+      '<button class="btn ghost" data-t="'+esc(c.id)+'">'+(c.active===false?'চালু করুন':'বন্ধ করুন')+'</button>' +
+      '<button class="btn red" data-d="'+esc(c.id)+'">ডিলিট</button></div></div>';
+  });
+  if(!shown) h += '<div class="card meta">কোনো কেমিস্ট নেই</div>';
+  app.innerHTML = h + '</main>';
+  document.getElementById("srch").oninput = function(e){
+    filter = e.target.value; renderChemists();
+    var i = document.getElementById("srch"); i.focus(); i.setSelectionRange(filter.length, filter.length);
+  };
+}
+
+function renderForm(){
+  var c = editId ? findChemist(editId) : {id:genId(),password:genPass(),shop:"",owner:"",address:"",phone:"",teamId:""};
+  var tmOpts = '<option value="">-- কোনো টিমে নেই --</option>';
+  teams.forEach(function(tm){
+    tmOpts += '<option value="'+esc(tm.id)+'"'+(c.teamId===tm.id?' selected':'')+'>'+esc(tm.name)+'</option>';
+  });
+
+  app.innerHTML = '<header><h1>'+(editId?'কেমিস্ট আপডেট করুন':'নতুন কেমিস্ট তৈরি করুন')+'</h1><button id="back">← ফিরুন</button></header><main><div class="card">' +
+    '<label class="lbl">প্রতিযোগিতা টিম (যেকোনো সময় বদলানো যাবে)</label><select id="fTeam">'+tmOpts+'</select>' +
+    '<label class="lbl">ফার্মেসির / দোকানের নাম</label><input id="fShop" placeholder="যেমন: মা ফার্মেসি" value="'+esc(c.shop)+'">' +
+    '<label class="lbl">মালিকের নাম</label><input id="fOwner" placeholder="যেমন: মোঃ করিম" value="'+esc(c.owner||"")+'">' +
+    '<label class="lbl">দোকানের ঠিকানা (Address)</label><input id="fAddr" placeholder="বাজার/রোড, থানা, জেলা" value="'+esc(c.address||"")+'">' +
+    '<label class="lbl">মোবাইল নম্বর</label><input id="fPhone" type="tel" placeholder="01XXXXXXXXX" value="'+esc(c.phone||"")+'">' +
+    '<div class="row">' +
+      '<div><label class="lbl">লগইন আইডি</label><input id="fId" placeholder="যেমন: ch1001" value="'+esc(c.id)+'"'+(editId?' disabled':'')+'></div>' +
+      '<div><label class="lbl">পাসওয়ার্ড (পরিবর্তনযোগ্য)</label><input id="fPass" placeholder="কমপক্ষে ৪ অক্ষর" value="'+esc(c.password)+'"></div>' +
+    '</div>' +
+    '<button class="btn full" id="save">'+(editId?'তথ্য আপডেট করুন':'সেভ করুন')+'</button></div></main>';
+  document.getElementById("back").onclick = renderChemists;
+  document.getElementById("save").onclick = async function(){
+    var o = {
+      teamId: v("fTeam"),
+      shop: v("fShop"),
+      owner: v("fOwner"),
+      address: v("fAddr"),
+      phone: v("fPhone").replace(/\D/g,""),
+      id: v("fId").toLowerCase().replace(/\s/g,""),
+      password: v("fPass")
+    };
+    if(!o.shop || !o.id || o.password.length<4) return toast("দোকানের নাম, আইডি ও পাসওয়ার্ড (৪+ অক্ষর) দিন");
+    if(!editId && findChemist(o.id)) return toast("এই আইডি আগে থেকেই আছে");
+    var ref = db.collection("chemists").doc(o.id);
+    if(editId){
+      await ref.update(o);
+      var idx = chemists.findIndex(function(x){ return x.id===o.id; });
+      if(idx>-1) chemists[idx] = Object.assign({}, chemists[idx], o);
+    } else {
+      o.active=true; o.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+      await ref.set(o);
+      chemists.push(o);
+    }
+    await syncTeamMembers();
+    toast(editId ? "তথ্য ও টিম আপডেট হয়েছে" : "নতুন কেমিস্ট সেভ হয়েছে");
+    loadAll();
+  };
+}
+
+// ---------- ৬. সেটিংস ----------
+function renderSettings(){
+  var wa = settings.whatsapp || WHATSAPP_NUMBER;
+  var em = auth.currentUser ? auth.currentUser.email : "";
+  app.innerHTML = shellHead() + '<main>' +
+    '<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">লগইন করা অ্যাডমিন</h2>' +
+    '<div class="meta">ইমেইল: <b>'+esc(em)+'</b></div></div>' +
+    '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">হোয়াটসঅ্যাপ নম্বর</h2>' +
+    '<label class="lbl">অর্ডার রিসিভ করার নম্বর (880 সহ)</label>' +
+    '<input id="setWa" type="tel" value="'+esc(wa)+'">' +
+    '<button class="btn" id="saveWa">নম্বর সেভ করুন</button></div>' +
+    '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h2>' +
+    '<label class="lbl">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>' +
+    '<input id="newAdmPass" type="password" placeholder="নতুন পাসওয়ার্ড">' +
+    '<button class="btn ghost" id="saveAdmPass">পাসওয়ার্ড বদলান</button></div>' +
+    '</main>';
+}
+
+// ---------- ইভেন্ট হ্যান্ডলার ----------
+app.addEventListener("input", function(e){
+  if(e.target.dataset.mpt !== undefined){
+    var idx = Number(e.target.dataset.mpt);
+    meds[idx].pts = Math.max(0, Number(e.target.value) || 0);
+  }
+});
+
+app.addEventListener("click", async function(e){
+  if(e.target.id === "out"){ return auth.signOut(); }
+  if(e.target.id === "ref"){ toast("রিফ্রেশ হচ্ছে..."); return loadAll(); }
+  if(e.target.id === "add"){ editId=""; return renderForm(); }
+  if(e.target.id === "addTm"){ editTeamId=null; return renderTeamForm(); }
+  if(e.target.id === "addMed"){ editMedIdx=null; return renderMedForm(); }
+  if(e.target.id === "toggleSum"){ showDaySum = !showDaySum; return renderOrders(); }
+  if(e.target.id === "saveMeds"){ await saveMedsToDb(); return toast("সব মেডিসিন ও কয়েন সেভ হয়েছে!"); }
+  if(e.target.id === "saveWa"){
+    var wa = v("setWa").replace(/\D/g,"");
+    if(wa.length<11) return toast("সঠিক নম্বর দিন (যেমন: 8801XXXXXXXXX)");
+    await db.collection("config").doc("settings").set({ whatsapp: wa }, { merge: true });
+    settings.whatsapp = wa;
+    return toast("হোয়াটসঅ্যাপ নম্বর সেভ হয়েছে");
+  }
+  if(e.target.id === "saveAdmPass"){
+    var np = document.getElementById("newAdmPass").value;
+    if(np.length<6) return toast("কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন");
+    try{
+      await auth.currentUser.updatePassword(np);
+      document.getElementById("newAdmPass").value = "";
+      return toast("অ্যাডমিন পাসওয়ার্ড পরিবর্তন হয়েছে");
+    }catch(err){
+      return toast("নিরাপত্তার জন্য একবার লগআউট করে আবার লগইন করে চেষ্টা করুন");
+    }
+  }
+
+  var go = e.target.closest("[data-go]");
+  if(go){ tab = go.dataset.go; return renderShell(); }
+
+  var tb = e.target.closest("button[data-tab]");
+  if(tb){ tab = tb.dataset.tab; return renderShell(); }
+
+  var mo = e.target.closest("button[data-mo]");
+  if(mo){ monthOffset = Number(mo.dataset.mo); return renderHome(); }
+
+  var od = e.target.closest("button[data-oday]");
+  if(od){ ordDate = od.dataset.oday === "today" ? todayKey() : ""; return renderOrders(); }
+
+  var of = e.target.closest("button[data-of]");
+  if(of){ ordFilter = of.dataset.of; return renderOrders(); }
+
+  var tf = e.target.closest("button[data-tf]");
+  if(tf){ teamFilter = tf.dataset.tf; return renderChemists(); }
+
+  var b = e.target.closest("button[data-ok],button[data-no],button[data-te],button[data-td],button[data-me],button[data-md],button[data-e],button[data-r],button[data-t],button[data-d]");
+  if(!b) return;
+
+  if(b.dataset.ok){ await db.collection("orders").doc(b.dataset.ok).update({status:"confirmed"}); toast("অর্ডার কনফার্ম ও কয়েন যোগ হয়েছে"); loadAll(); }
+  else if(b.dataset.no){ if(confirm("অর্ডারটি বাতিল করবেন?")){ await db.collection("orders").doc(b.dataset.no).update({status:"rejected"}); toast("বাতিল হয়েছে"); loadAll(); } }
+  else if(b.dataset.te){ editTeamId = b.dataset.te; renderTeamForm(); }
+  else if(b.dataset.td){
+    var tm = findTeam(b.dataset.td);
+    var cnt = chemists.filter(function(c){ return c.teamId===b.dataset.td; }).length;
+    if(confirm(tm.name+" ডিলিট করবেন?"+(cnt?" (এতে "+cnt+" জন কেমিস্টের টিম খালি হয়ে যাবে)":""))){
+      await db.collection("store").doc(b.dataset.td).delete();
+      toast("টিম ডিলিট হয়েছে"); loadAll();
+    }
+  }
+  else if(b.dataset.me !== undefined){ editMedIdx = Number(b.dataset.me); renderMedForm(); }
+  else if(b.dataset.md !== undefined){
+    var idx = Number(b.dataset.md);
+    if(confirm(meds[idx].name+" ডিলিট করবেন?")){ meds.splice(idx,1); await saveMedsToDb(); toast("মেডিসিন ডিলিট হয়েছে"); renderMeds(); }
+  }
+  else if(b.dataset.e){ editId = b.dataset.e; renderForm(); }
+  else if(b.dataset.r){
+    var id = b.dataset.r, c = findChemist(id), p = genPass();
+    if(confirm(c.shop+" এর নতুন পাসওয়ার্ড: "+p+"\nসেট করবেন?")){ await db.collection("chemists").doc(id).update({password:p}); toast("পাসওয়ার্ড রিসেট হয়েছে"); loadAll(); }
+  }
+  else if(b.dataset.t){
+    var tid = b.dataset.t, tc = findChemist(tid);
+    await db.collection("chemists").doc(tid).update({active: tc.active===false});
+    tc.active = (tc.active===false);
+    await syncTeamMembers();
+    loadAll();
+  }
+  else if(b.dataset.d){
+    var did = b.dataset.d, dc = findChemist(did);
+    if(confirm(dc.shop+" কে ডিলিট করবেন? এটা ফেরানো যাবে না।")){
+      await db.collection("chemists").doc(did).delete();
+      chemists = chemists.filter(function(x){ return x.id!==did; });
+      await syncTeamMembers();
+      toast("ডিলিট হয়েছে"); loadAll();
+    }
+  }
+});
+</script>
+</body>
+</html>
