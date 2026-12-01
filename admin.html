@@ -402,7 +402,7 @@ function renderOrders(){
     var st = o.status==="confirmed" ? '<span class="tag t-ok">কনফার্ম</span>'
            : o.status==="rejected" ? '<span class="tag t-no">বাতিল</span>'
            : '<span class="tag t-pend">অপেক্ষমান</span>';
-    var itemsHtml = (o.items||[]).map(function(i){
+    var itemsHtml = o.type==="adjust" ? '<span class="tag t-team">অ্যাডমিন সমন্বয়</span> '+esc(o.note||"") : (o.items||[]).map(function(i){
       var sub = (i.mrp||0) > 0 ? '৳'+moneyBn(i.mrp*i.qty) : '★'+bn((i.pts||0)*i.qty);
       return esc(i.name)+' — '+bn(i.qty)+' বক্স ('+sub+')';
     }).join("<br>");
@@ -619,6 +619,26 @@ function renderChemists(){
   };
 }
 
+// চলতি মাসের কনফার্ম কয়েন (অ্যাডমিন সমন্বয়সহ)
+function currentCoins(cid){
+  return orders.filter(function(o){ return o.cid===cid && o.status==="confirmed"; })
+               .reduce(function(s,o){ return s+(Number(o.totalPoints)||0); }, 0);
+}
+// গোপন কয়েন সমন্বয়: পার্থক্যটুকু অর্ডার হিসেবে জমা হয়, কেমিস্ট দেখে না
+async function setCoins(c, nv){
+  var cur = currentCoins(c.id), delta = nv - cur;
+  if(delta === 0) return false;
+  await db.collection("orders").add({
+    cid: c.id, shop: c.shop || "", phone: c.phone || "",
+    month: monthKey(), type: "adjust", items: [],
+    totalMrp: 0, totalPoints: delta, status: "confirmed",
+    note: "অ্যাডমিন কয়েন সমন্বয়: "+cur+" → "+nv,
+    adjBy: auth.currentUser ? auth.currentUser.email : "",
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  return true;
+}
+
 function renderForm(){
   var c = editId ? findChemist(editId) : {id:genId(),password:genPass(),shop:"",owner:"",address:"",phone:"",teamId:""};
   var tmOpts = '<option value="">-- কোনো টিমে নেই --</option>';
@@ -636,6 +656,7 @@ function renderForm(){
       '<div><label class="lbl">লগইন আইডি</label><input id="fId" placeholder="যেমন: ch1001" value="'+esc(c.id)+'"'+(editId?' disabled':'')+'></div>' +
       '<div><label class="lbl">পাসওয়ার্ড (পরিবর্তনযোগ্য)</label><input id="fPass" placeholder="কমপক্ষে ৪ অক্ষর" value="'+esc(c.password)+'"></div>' +
     '</div>' +
+    (editId ? '<label class="lbl">★ চলতি মাসের কয়েন (বদলালে নতুন সংখ্যা লিখুন · কেমিস্ট জানবে না)</label><input id="fCoin" type="number" inputmode="numeric" min="0" step="1" value="'+currentCoins(c.id)+'">' : '') +
     '<button class="btn full" id="save">'+(editId?'তথ্য আপডেট করুন':'সেভ করুন')+'</button></div></main>';
   document.getElementById("back").onclick = renderChemists;
   document.getElementById("save").onclick = async function(){
@@ -650,11 +671,23 @@ function renderForm(){
     };
     if(!o.shop || !o.id || o.password.length<4) return toast("দোকানের নাম, আইডি ও পাসওয়ার্ড (৪+ অক্ষর) দিন");
     if(!editId && findChemist(o.id)) return toast("এই আইডি আগে থেকেই আছে");
+    var coinNew = null;
+    if(editId){
+      var cv = document.getElementById("fCoin").value.trim();
+      if(cv !== ""){
+        coinNew = Number(cv);
+        if(!isFinite(coinNew) || coinNew < 0 || Math.floor(coinNew) !== coinNew) return toast("কয়েন ০ বা তার বেশি পূর্ণ সংখ্যা দিন");
+      }
+    }
     var ref = db.collection("chemists").doc(o.id);
     if(editId){
       await ref.update(o);
       var idx = chemists.findIndex(function(x){ return x.id===o.id; });
       if(idx>-1) chemists[idx] = Object.assign({}, chemists[idx], o);
+      if(coinNew !== null){
+        try{ await setCoins(findChemist(o.id), coinNew); }
+        catch(err){ return toast("তথ্য সেভ হয়েছে, কিন্তু কয়েন সেভ হয়নি: "+err.message); }
+      }
     } else {
       o.active=true; o.createdAt=firebase.firestore.FieldValue.serverTimestamp();
       await ref.set(o);
