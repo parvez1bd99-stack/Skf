@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <input type="search" id="q" placeholder="প্রোডাক্ট খুঁজুন" aria-label="প্রোডাক্ট খুঁজুন">
 <ul id="list"><li class="empty">প্রোডাক্ট লোড হচ্ছে...</li></ul>
 </main>
-<div class="bar"><div><button id="send" disabled>অর্ডার পাঠান</button></div></div>
+<div class="bar"><div><button id="send" disabled>অর্ডার জমা দিন</button></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -88,7 +88,7 @@ if(!me){
       }
     });
     send.disabled = n===0;
-    send.textContent = n ? "অর্ডার পাঠান ("+bn(n)+"টি প্রোডাক্ট"+(totalMrp?" · ৳"+moneyBn(totalMrp):"")+")" : "অর্ডার পাঠান";
+    send.textContent = n ? "অর্ডার জমা দিন ("+bn(n)+"টি প্রোডাক্ট"+(totalMrp?" · ৳"+moneyBn(totalMrp):"")+")" : "অর্ডার জমা দিন";
   }
 
   list.addEventListener("click",function(e){
@@ -149,7 +149,6 @@ if(!me){
       send.disabled = false;
       return;
     }
-    window.open("https://wa.me/"+waNum+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
     sel = {}; q.value = ""; render(); refreshCoins();
     alert("অর্ডার সফলভাবে জমা হয়েছে! অ্যাডমিন কনফার্ম করলে আপনার অ্যাকাউন্টে কয়েন যোগ হবে।");
   });
