@@ -70,3 +70,46 @@ async function getCoins(cid, mKey){
   });
   return { earned: earned, pending: pending, balance: earned };
 }
+
+// ====== লোকাল ক্যাশ (Firestore রিড খরচ কমাতে) ======
+// একবার ডাটা আনলে ফোনের localStorage-এ ৬ ঘন্টা জমা থাকে। ৬ ঘন্টা পর প্রথম ভিজিটে নতুন ডাটা আসে।
+// ইন্টারনেট না থাকলে পুরোনো ক্যাশ থাকলে সেটাই দেখাবে।
+var CACHE_TTL = 6 * 60 * 60 * 1000; // ৬ ঘন্টা (মিলিসেকেন্ড)
+
+async function cachedFetch(key, fetchFn){
+  var k = "dbcache_" + key, old = null;
+  try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ old = null; }
+  if (old && old.t && (Date.now() - old.t) < CACHE_TTL) return old.d;
+  try {
+    var d = await fetchFn();
+    try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); } catch(e){}
+    return d;
+  } catch(e){
+    if (old) return old.d;   // অফলাইন/এরর হলে পুরোনো ক্যাশ
+    throw e;
+  }
+}
+
+// একটি ডকুমেন্ট (ক্যাশসহ) — ফেরত দেয় ঠিক db...get() এর মতো: .exists ও .data()
+async function cachedDoc(col, id){
+  var r = await cachedFetch("doc_" + col + "_" + id, async function(){
+    var s = await db.collection(col).doc(id).get();
+    return { exists: s.exists, data: s.exists ? s.data() : null };
+  });
+  return { exists: r.exists, data: function(){ return r.data; } };
+}
+
+// পুরো কালেকশন (ক্যাশসহ) — ফেরত দেয় .forEach(d => d.id, d.data())
+async function cachedCol(col){
+  var arr = await cachedFetch("col_" + col, async function(){
+    var s = await db.collection(col).get(), out = [];
+    s.forEach(function(d){ out.push({ id: d.id, data: d.data() }); });
+    return out;
+  });
+  return { forEach: function(cb){ arr.forEach(function(x){ cb({ id: x.id, data: function(){ return x.data; } }); }); } };
+}
+
+// দরকার হলে ক্যাশ মুছে ফেলতে: clearDataCache()
+function clearDataCache(){
+  Object.keys(localStorage).forEach(function(k){ if (k.indexOf("dbcache_") === 0) localStorage.removeItem(k); });
+}

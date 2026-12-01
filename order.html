@@ -157,8 +157,8 @@ if(!me){
   async function init(){
     try{
       var res = await Promise.all([
-        db.collection("config").doc("medicines").get().catch(function(){ return null; }),
-        db.collection("config").doc("settings").get().catch(function(){ return null; })
+        cachedDoc("config","medicines").catch(function(){ return null; }),
+        cachedDoc("config","settings").catch(function(){ return null; })
       ]);
       if(res[1] && res[1].exists){
         var st = res[1].data();

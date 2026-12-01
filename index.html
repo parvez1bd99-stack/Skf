@@ -167,7 +167,7 @@ async function loadDashboard(){
   document.getElementById("out").onclick = function(){ clearSession(); renderLogin(); };
 
   try{
-    var chk = await db.collection("chemists").doc(me.id).get();
+    var chk = await cachedDoc("chemists", me.id);
     if(!chk.exists || chk.data().active === false){
       clearSession();
       return renderLogin("আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে");
@@ -180,8 +180,8 @@ async function loadDashboard(){
     var res = await Promise.all([
       getCoins(me.id),
       db.collection("orders").where("cid","==",me.id).where("month","==",m).get(),
-      db.collection("store").get().catch(function(){ return null; }),
-      db.collection("config").doc("team_members").get().catch(function(){ return null; }),
+      cachedCol("store").catch(function(){ return null; }),
+      cachedDoc("config","team_members").catch(function(){ return null; }),
       db.collection("orders").where("month","==",m).where("status","==","confirmed").get().catch(function(){ return null; })
     ]);
 
