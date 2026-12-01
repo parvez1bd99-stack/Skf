@@ -18,7 +18,8 @@ header button{background:transparent;color:#cfe7d7;border:1px solid #3d6b55;bord
 .tabs button{flex:none;border:0;background:transparent;color:#bfe0cd;padding:10px 13px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs button.on{color:#fff;border-bottom-color:#68e39a;background:rgba(255,255,255,.08)}
 main{max-width:700px;margin:0 auto;padding:16px 14px 90px}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);margin-bottom:8px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);margin-bottom:8px}
+textarea{resize:vertical}
 label.lbl{display:block;font-size:.82rem;color:var(--muted);margin:4px 0 3px;font-weight:600}
 .btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--leaf);color:#fff}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -34,7 +35,7 @@ label.lbl{display:block;font-size:.82rem;color:var(--muted);margin:4px 0 3px;fon
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
 .stat small{display:block;color:var(--muted);font-size:.82rem}
-.stat b{display:block;font-size:1.45rem;color:var(--deep);margin-top:2px}
+.stat b{display:block;font-size:1.35rem;color:var(--deep);margin-top:2px}
 .stat.warn{background:var(--sun-soft);border-color:#ecd49b}
 .stat.warn b{color:var(--sun-ink)}
 .item h3{margin:0;font-size:1.05rem}
@@ -56,20 +57,25 @@ label.lbl{display:block;font-size:.82rem;color:var(--muted);margin:4px 0 3px;fon
 .pt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
 .pt-row:last-child{border-bottom:0}
 .pt-row .mname{flex:1;min-width:0}
-.pt-row input{width:76px;margin:0;text-align:center;padding:6px}
+.pt-row input{width:88px;margin:0;text-align:center;padding:6px}
 .mini{border:0;border-radius:8px;padding:6px 9px;font:inherit;font-size:.8rem;cursor:pointer;background:var(--mint);color:var(--deep);font-weight:600}
 .mini.del{background:#fdeceb;color:var(--red)}
 .win-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .win-row:last-child{border-bottom:0}
 .win-row.top3{background:#f8fcf9;margin:0 -8px;padding:9px 8px;border-radius:10px}
+.win-right{text-align:right;white-space:nowrap}
+.win-right small{display:block;color:var(--muted);font-size:.8rem}
 .prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .prize-mini{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:.8rem;background:#fafdfb}
 .prize-mini img{width:100%;height:56px;object-fit:contain;border-radius:6px;background:#fff;display:block;margin-bottom:4px}
-.img-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.img-box{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper);flex:none}
+.prize-mini .min-t{display:inline-block;margin-top:3px;font-size:.72rem;background:var(--sun-soft);color:var(--sun-ink);padding:1px 6px;border-radius:99px;font-weight:600}
+.tier-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fafdfb}
+.img-pick{display:flex;align-items:center;gap:10px}
+.img-box{position:relative;width:66px;height:66px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper);flex:none}
 .img-box img{width:100%;height:100%;object-fit:cover;display:block}
 .img-box button{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(192,57,43,.92);color:#fff;font-size:.7rem;cursor:pointer;line-height:1;padding:0}
 .sum-box{background:#f7fcf9;border:1px dashed var(--leaf)}
+.rate-note{background:var(--sun-soft);color:var(--sun-ink);padding:8px 12px;border-radius:10px;font-size:.85rem;margin-bottom:10px;font-weight:600}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9}
 </style>
 </head>
@@ -84,7 +90,7 @@ label.lbl{display:block;font-size:.82rem;color:var(--muted);margin:4px 0 3px;fon
 <script>
 var auth = firebase.auth();
 var app = document.getElementById("app");
-var tab = "home", chemists = [], orders = [], prevOrders = [], teams = [], meds = [], points = {}, settings = {};
+var tab = "home", chemists = [], orders = [], prevOrders = [], teams = [], meds = [], settings = {};
 var filter = "", medFilter = "", ordFilter = "all", teamFilter = "all", monthOffset = 0;
 var ordDate = todayKey(), showDaySum = false;
 var editId = null, editTeamId = null, editMedIdx = null;
@@ -111,6 +117,8 @@ function fmtDate(t){
   var d = new Date(t.seconds*1000);
   return bn(d.getDate())+"/"+bn(d.getMonth()+1)+" · "+bn(String(d.getHours()).padStart(2,"0"))+":"+bn(String(d.getMinutes()).padStart(2,"0"));
 }
+function moneyBn(n){ return bn(Math.round(Number(n)||0).toLocaleString("en-IN")); }
+function getCoinRate(){ return Math.max(1, Number(settings.coinRate) || 400); }
 function toast(t){ var m=document.getElementById("msg"); m.textContent=t; m.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(function(){m.style.display="none"},2400); }
 function genPass(){ return String(Math.floor(100000+Math.random()*900000)); }
 function genId(){ return "ch"+String(Math.floor(1000+Math.random()*9000)); }
@@ -159,7 +167,6 @@ async function loadAll(){
       db.collection("orders").where("month","==",curM).get(),
       db.collection("orders").where("month","==",prevM).get(),
       db.collection("store").get(),
-      db.collection("config").doc("points").get(),
       db.collection("config").doc("medicines").get(),
       db.collection("chemists").get(),
       db.collection("config").doc("settings").get(),
@@ -179,20 +186,20 @@ async function loadAll(){
     });
     teams.sort(function(a,b){ return (Number(a.order)||999) - (Number(b.order)||999) || (a.name||"").localeCompare(b.name||""); });
 
-    points = res[3].exists ? res[3].data() : {};
-
-    if(res[4].exists && Array.isArray(res[4].data().list)){
-      meds = res[4].data().list;
+    if(res[3].exists && Array.isArray(res[3].data().list)){
+      meds = res[3].data().list.map(function(m){
+        return { name: m.name, mrp: Number(m.mrp || 0), active: m.active !== false };
+      });
     } else {
-      meds = PRODUCTS.map(function(p){ return { name: p, pts: Number(points[p]||0), active: true }; });
+      meds = PRODUCTS.map(function(p){ return { name: p, mrp: 0, active: true }; });
     }
 
-    chemists = []; res[5].forEach(function(d){ chemists.push(d.data()); });
+    chemists = []; res[4].forEach(function(d){ chemists.push(d.data()); });
     chemists.sort(function(a,b){ return (a.shop||"").localeCompare(b.shop||""); });
 
-    settings = res[6].exists ? res[6].data() : {};
+    settings = res[5].exists ? res[5].data() : {};
 
-    if((!res[7].exists || !res[7].data().members) && chemists.length){
+    if((!res[6].exists || !res[6].data().members) && chemists.length){
       syncTeamMembers().catch(function(){});
     }
 
@@ -218,22 +225,17 @@ async function syncTeamMembers(){
 }
 
 async function saveMedsToDb(){
-  var ptsMap = {};
-  meds.forEach(function(m){ ptsMap[m.name] = Number(m.pts||0); });
-  await Promise.all([
-    db.collection("config").doc("medicines").set({ list: meds }),
-    db.collection("config").doc("points").set(ptsMap)
-  ]);
+  await db.collection("config").doc("medicines").set({ list: meds });
 }
 
 function shellHead(){
   var pendOrd = orders.filter(function(o){ return o.status==="pending"; }).length;
   return '<header><h1>অ্যাডমিন ('+monthLabelBn(0)+')</h1><button id="out">লগআউট</button></header>' +
     '<div class="tabs">' +
-    '<button data-tab="home" class="'+(tab==="home"?"on":"")+'">হোম ও বিজয়ী</button>' +
+    '<button data-tab="home" class="'+(tab==="home"?"on":"")+'">হোম ও সেল</button>' +
     '<button data-tab="orders" class="'+(tab==="orders"?"on":"")+'">অর্ডার'+(pendOrd?' ('+bn(pendOrd)+')':'')+'</button>' +
     '<button data-tab="teams" class="'+(tab==="teams"?"on":"")+'">টিম ও গিফট</button>' +
-    '<button data-tab="meds" class="'+(tab==="meds"?"on":"")+'">মেডিসিন</button>' +
+    '<button data-tab="meds" class="'+(tab==="meds"?"on":"")+'">মেডিসিন (MRP)</button>' +
     '<button data-tab="chemists" class="'+(tab==="chemists"?"on":"")+'">কেমিস্ট</button>' +
     '<button data-tab="settings" class="'+(tab==="settings"?"on":"")+'">সেটিংস</button>' +
     '</div>';
@@ -248,16 +250,18 @@ function renderShell(){
   else renderSettings();
 }
 
-// ---------- ১. হোম ও বিজয়ী তালিকা ----------
+// ---------- ১. হোম, মোট সেল (MRP) ও বিজয়ী ----------
 function renderHome(){
   var list = monthOffset === 0 ? orders : prevOrders;
   var pendOrd = orders.filter(function(o){ return o.status==="pending"; }).length;
   var confOrd = list.filter(function(o){ return o.status==="confirmed"; });
   var totalCoins = confOrd.reduce(function(s,o){ return s+(o.totalPoints||0); }, 0);
+  var totalMrp = confOrd.reduce(function(s,o){ return s+(o.totalMrp||0); }, 0);
 
-  var ptsByCid = {};
+  var ptsByCid = {}, mrpByCid = {};
   confOrd.forEach(function(o){
     ptsByCid[o.cid] = (ptsByCid[o.cid] || 0) + (o.totalPoints || 0);
+    mrpByCid[o.cid] = (mrpByCid[o.cid] || 0) + (o.totalMrp || 0);
   });
 
   var h = shellHead() + '<main><div class="top"><h2>ফলাফল: '+monthLabelBn(monthOffset)+'</h2><button class="btn ghost" id="ref">রিফ্রেশ</button></div>' +
@@ -267,9 +271,9 @@ function renderHome(){
     '</div>' +
     '<div class="grid2">' +
       '<div class="stat '+(pendOrd?'warn':'')+'" data-go="orders"><small>অপেক্ষমান অর্ডার</small><b>'+bn(pendOrd)+'</b></div>' +
-      '<div class="stat" data-go="teams"><small>মোট টিম</small><b>'+bn(teams.length)+'</b></div>' +
-      '<div class="stat" data-go="chemists"><small>মোট কেমিস্ট</small><b>'+bn(chemists.length)+'</b></div>' +
+      '<div class="stat" data-go="orders"><small>মোট সেল (MRP)</small><b>৳ '+moneyBn(totalMrp)+'</b></div>' +
       '<div class="stat" data-go="orders"><small>কনফার্ম কয়েন</small><b>★ '+bn(totalCoins)+'</b></div>' +
+      '<div class="stat" data-go="chemists"><small>টিম ও কেমিস্ট</small><b>'+bn(teams.length)+' টিম · '+bn(chemists.length)+'</b></div>' +
     '</div>';
 
   if(!teams.length){
@@ -278,25 +282,52 @@ function renderHome(){
   }
 
   teams.forEach(function(t){
+    var teamMrp = 0;
     var members = chemists.filter(function(c){ return c.active !== false && c.teamId === t.id; }).map(function(c){
-      return { cid: c.id, shop: c.shop, address: c.address || "", phone: c.phone || "", pts: ptsByCid[c.id] || 0 };
+      var cmrp = mrpByCid[c.id] || 0;
+      teamMrp += cmrp;
+      return { cid: c.id, shop: c.shop, address: c.address || "", phone: c.phone || "", pts: ptsByCid[c.id] || 0, mrp: cmrp };
     });
-    members.sort(function(a,b){ return b.pts - a.pts; });
+    members.sort(function(a,b){ return b.pts - a.pts || b.mrp - a.mrp; });
 
-    var prizeList = [t.p1Name || "১ম গিফট", t.p2Name || "২য় গিফট", t.p3Name || "৩য় গিফট"];
-    h += '<div class="card"><div class="top"><h3 style="margin:0">🏆 '+esc(t.name)+'</h3><span class="meta">'+bn(members.length)+' জন কেমিস্ট</span></div>';
+    var prizes = [];
+    if(t.p1Name || Number(t.p1Min)>0) prizes.push({ tier: "১ম পুরস্কার", name: t.p1Name || "১ম গিফট", min: Number(t.p1Min)||0, taken: false });
+    if(t.p2Name || Number(t.p2Min)>0) prizes.push({ tier: "২য় পুরস্কার", name: t.p2Name || "২য় গিফট", min: Number(t.p2Min)||0, taken: false });
+    if(t.p3Name || Number(t.p3Min)>0) prizes.push({ tier: "৩য় পুরস্কার", name: t.p3Name || "৩য় গিফট", min: Number(t.p3Min)||0, taken: false });
+
+    var minPositive = prizes.filter(function(p){ return p.min > 0; }).map(function(p){ return p.min; });
+    var lowestMin = minPositive.length ? Math.min.apply(null, minPositive) : 0;
+
+    h += '<div class="card"><div class="top"><div><h3 style="margin:0">🏆 '+esc(t.name)+'</h3>' +
+         '<span class="meta">'+bn(members.length)+' জন · টিমের মোট সেল: <b>৳ '+moneyBn(teamMrp)+' MRP</b></span></div></div>';
     if(!members.length){
       h += '<div class="meta">এই টিমে এখনো কোনো কেমিস্ট যুক্ত করা হয়নি।</div>';
     }
     members.forEach(function(m, idx){
       var pos = idx + 1;
       var medal = pos===1 ? "🥇 ১ম" : pos===2 ? "🥈 ২য়" : pos===3 ? "🥉 ৩য়" : bn(pos)+"তম";
-      var pName = pos <= 3 ? prizeList[pos-1] : "";
-      h += '<div class="win-row'+(pos<=3?' top3':'')+'">' +
-           '<div><b>'+medal+' · '+esc(m.shop)+'</b>' +
-           (pos<=3 && m.pts>0 ? ' <span class="tag t-ok">🎁 '+esc(pName)+'</span>' : '') +
+      var won = null;
+      if(m.pts > 0){
+        for(var k=0; k<prizes.length; k++){
+          if(!prizes[k].taken && m.pts >= prizes[k].min){
+            prizes[k].taken = true;
+            won = prizes[k];
+            break;
+          }
+        }
+      }
+
+      var badge = "";
+      if(won){
+        badge = ' <span class="tag t-ok">🎁 '+esc(won.tier+': '+won.name)+'</span>';
+      } else if(pos <= 3 && m.pts > 0 && lowestMin > 0){
+        badge = ' <span class="tag t-pend">লিমিট বাকি (★'+bn(lowestMin)+'+ লাগবে)</span>';
+      }
+
+      h += '<div class="win-row'+(won?' top3':'')+'">' +
+           '<div><b>'+medal+' · '+esc(m.shop)+'</b>'+badge +
            '<div class="meta">'+(m.address?'📍 '+esc(m.address)+(m.phone?' · ':''):'')+(m.phone?'📞 '+esc(m.phone):'')+'</div></div>' +
-           '<b>★ '+bn(m.pts)+'</b></div>';
+           '<div class="win-right"><b>★ '+bn(m.pts)+'</b><small>৳ '+moneyBn(m.mrp)+'</small></div></div>';
     });
     h += '</div>';
   });
@@ -325,14 +356,17 @@ function renderOrders(){
       '<button data-of="confirmed" class="'+(ordFilter==="confirmed"?"on":"")+'">কনফার্ম ('+bn(byDate.filter(function(o){return o.status==="confirmed";}).length)+')</button>' +
     '</div>';
 
-  // কোম্পানি সাইটে সাবমিটের জন্য মোট বক্স হিসাব
   var sumText = "";
   if(showDaySum && shown.length){
-    var medMap = {};
+    var medMap = {}, mrpMap = {}, grandMrp = 0;
     shown.forEach(function(o){
       if(ordFilter==="all" && o.status==="rejected") return;
       (o.items||[]).forEach(function(i){
-        medMap[i.name] = (medMap[i.name] || 0) + (i.qty || 0);
+        var qty = i.qty || 0;
+        var itemMrp = (i.mrp || 0) * qty;
+        medMap[i.name] = (medMap[i.name] || 0) + qty;
+        mrpMap[i.name] = (mrpMap[i.name] || 0) + itemMrp;
+        grandMrp += itemMrp;
       });
     });
     var sumKeys = Object.keys(medMap).sort();
@@ -343,9 +377,14 @@ function renderOrders(){
     } else {
       var lines = [];
       sumKeys.forEach(function(k, idx){
-        lines.push(bn(idx+1)+". "+k+" — "+bn(medMap[k])+" বক্স");
-        h += '<div class="meta"><b>'+bn(idx+1)+'. '+esc(k)+'</b> — '+bn(medMap[k])+' বক্স</div>';
+        var mLine = bn(idx+1)+". "+k+" — "+bn(medMap[k])+" বক্স"+(mrpMap[k]?" (৳"+moneyBn(mrpMap[k])+")":"");
+        lines.push(mLine);
+        h += '<div class="meta"><b>'+bn(idx+1)+'. '+esc(k)+'</b> — '+bn(medMap[k])+' বক্স'+(mrpMap[k]?' · ৳'+moneyBn(mrpMap[k]):'')+'</div>';
       });
+      if(grandMrp > 0){
+        lines.push("\nমোট MRP: ৳"+moneyBn(grandMrp));
+        h += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b>মোট MRP: ৳ '+moneyBn(grandMrp)+'</b></div>';
+      }
       sumText = lines.join("\n");
     }
     h += '</div>';
@@ -363,13 +402,16 @@ function renderOrders(){
     var st = o.status==="confirmed" ? '<span class="tag t-ok">কনফার্ম</span>'
            : o.status==="rejected" ? '<span class="tag t-no">বাতিল</span>'
            : '<span class="tag t-pend">অপেক্ষমান</span>';
-    var itemsHtml = (o.items||[]).map(function(i){ return esc(i.name)+' — '+bn(i.qty)+' বক্স (★'+bn((i.pts||0)*i.qty)+')'; }).join("<br>");
+    var itemsHtml = (o.items||[]).map(function(i){
+      var sub = (i.mrp||0) > 0 ? '৳'+moneyBn(i.mrp*i.qty) : '★'+bn((i.pts||0)*i.qty);
+      return esc(i.name)+' — '+bn(i.qty)+' বক্স ('+sub+')';
+    }).join("<br>");
     h += '<div class="card"><div class="top"><div><b>'+esc(o.shop)+'</b> <span class="meta">('+esc(o.cid)+')</span>' +
          (tm ? ' <span class="tag t-team">'+esc(tm.name)+'</span>' : '') +
          (ch && ch.address ? '<div class="meta">📍 '+esc(ch.address)+'</div>' : '') +
          '<div class="meta">'+fmtDate(o.createdAt)+'</div></div>'+st+'</div>' +
          '<div class="meta" style="margin:6px 0">'+itemsHtml+'</div>' +
-         '<div><b>মোট কয়েন: ★ '+bn(o.totalPoints||0)+'</b></div>';
+         '<div>'+(o.totalMrp ? '<b>মোট MRP: ৳ '+moneyBn(o.totalMrp)+'</b> · ' : '')+'<b>কয়েন: ★ '+bn(o.totalPoints||0)+'</b></div>';
     if(o.status==="pending"){
       h += '<div class="acts"><button class="btn" data-ok="'+esc(o._id)+'">✓ কনফার্ম করুন</button>' +
            '<button class="btn red" data-no="'+esc(o._id)+'">✕ বাতিল</button></div>';
@@ -395,14 +437,14 @@ function renderOrders(){
 // ---------- ৩. টিম ও গিফট ম্যানেজমেন্ট ----------
 function renderTeams(){
   var h = shellHead() + '<main><div class="top"><h2>টিম ও পুরস্কার ('+bn(teams.length)+')</h2><button class="btn" id="addTm">+ নতুন টিম</button></div>';
-  if(!teams.length) h += '<div class="card meta">কোনো টিম নেই। যেমন: "টিম এ (বড়)", "টিম বি (ছোট)" তৈরি করে ১ম-২য়-৩য় পুরস্কার সেট করুন।</div>';
+  if(!teams.length) h += '<div class="card meta">কোনো টিম নেই। যেমন: "টিম এ (বড়)", "টিম বি (ছোট)" তৈরি করে ১ম-২য়-৩য় পুরস্কার ও মিনিমাম কয়েন সেট করুন।</div>';
   teams.forEach(function(t){
     var cnt = chemists.filter(function(c){ return c.active!==false && c.teamId===t.id; }).length;
     h += '<div class="card"><div class="top"><div><b>'+esc(t.name)+'</b><div class="meta">'+bn(cnt)+' জন কেমিস্ট</div></div></div>' +
          '<div class="prize-grid">' +
-           '<div class="prize-mini">'+(validImg(t.p1Img)?'<img src="'+t.p1Img+'" alt="">':'')+'<b>🥇 ১ম</b><br>'+esc(t.p1Name||"—")+'</div>' +
-           '<div class="prize-mini">'+(validImg(t.p2Img)?'<img src="'+t.p2Img+'" alt="">':'')+'<b>🥈 ২য়</b><br>'+esc(t.p2Name||"—")+'</div>' +
-           '<div class="prize-mini">'+(validImg(t.p3Img)?'<img src="'+t.p3Img+'" alt="">':'')+'<b>🥉 ৩য়</b><br>'+esc(t.p3Name||"—")+'</div>' +
+           '<div class="prize-mini">'+(validImg(t.p1Img)?'<img src="'+t.p1Img+'" alt="">':'')+'<b>🥇 ১ম</b><br>'+esc(t.p1Name||"—")+(Number(t.p1Min)>0?'<br><span class="min-t">★'+bn(t.p1Min)+'+</span>':'')+'</div>' +
+           '<div class="prize-mini">'+(validImg(t.p2Img)?'<img src="'+t.p2Img+'" alt="">':'')+'<b>🥈 ২য়</b><br>'+esc(t.p2Name||"—")+(Number(t.p2Min)>0?'<br><span class="min-t">★'+bn(t.p2Min)+'+</span>':'')+'</div>' +
+           '<div class="prize-mini">'+(validImg(t.p3Img)?'<img src="'+t.p3Img+'" alt="">':'')+'<b>🥉 ৩য়</b><br>'+esc(t.p3Name||"—")+(Number(t.p3Min)>0?'<br><span class="min-t">★'+bn(t.p3Min)+'+</span>':'')+'</div>' +
          '</div>' +
          '<div class="acts"><button class="btn ghost" data-te="'+esc(t.id)+'">এডিট</button>' +
          '<button class="btn red" data-td="'+esc(t.id)+'">ডিলিট</button></div></div>';
@@ -421,7 +463,7 @@ function drawTeamImgBoxes(){
 }
 
 function renderTeamForm(){
-  var t = editTeamId ? findTeam(editTeamId) : { name:"", order: teams.length+1, p1Name:"", p1Img:"", p2Name:"", p2Img:"", p3Name:"", p3Img:"" };
+  var t = editTeamId ? findTeam(editTeamId) : { name:"", order: teams.length+1, p1Name:"", p1Min:0, p1Img:"", p2Name:"", p2Min:0, p2Img:"", p3Name:"", p3Min:0, p3Img:"" };
   teamImgs = { p1: t.p1Img || "", p2: t.p2Img || "", p3: t.p3Img || "" };
 
   app.innerHTML = '<header><h1>'+(editTeamId?'টিম এডিট':'নতুন টিম তৈরি')+'</h1><button id="tback">← ফিরুন</button></header>' +
@@ -430,12 +472,22 @@ function renderTeamForm(){
       '<div style="flex:3"><label class="lbl">টিমের নাম</label><input id="tName" placeholder="যেমন: টিম এ (বড় ফার্মেসি)" value="'+esc(t.name)+'"></div>' +
       '<div><label class="lbl">ক্রম নম্বর</label><input id="tOrd" type="number" min="1" value="'+(t.order||1)+'"></div>' +
     '</div>' +
-    '<label class="lbl">🥇 ১ম পুরস্কারের নাম</label><input id="p1Name" placeholder="যেমন: রাইস কুকার" value="'+esc(t.p1Name||"")+'">' +
-    '<div class="img-pick"><div id="box_p1"></div><input type="file" accept="image/*" data-tpick="p1" style="margin:0"></div>' +
-    '<label class="lbl">🥈 ২য় পুরস্কারের নাম</label><input id="p2Name" placeholder="যেমন: ইলেকট্রিক কেটলি" value="'+esc(t.p2Name||"")+'">' +
-    '<div class="img-pick"><div id="box_p2"></div><input type="file" accept="image/*" data-tpick="p2" style="margin:0"></div>' +
-    '<label class="lbl">🥉 ৩য় পুরস্কারের নাম</label><input id="p3Name" placeholder="যেমন: ডিনার সেট" value="'+esc(t.p3Name||"")+'">' +
-    '<div class="img-pick"><div id="box_p3"></div><input type="file" accept="image/*" data-tpick="p3" style="margin:0"></div>' +
+    '<div class="tier-box"><div class="row">' +
+      '<div style="flex:2"><label class="lbl">🥇 ১ম পুরস্কারের নাম</label><input id="p1Name" placeholder="যেমন: রাইস কুকার" value="'+esc(t.p1Name||"")+'"></div>' +
+      '<div><label class="lbl">মিনিমাম কয়েন</label><input id="p1Min" type="number" min="0" placeholder="500" value="'+(Number(t.p1Min)||0)+'"></div>' +
+    '</div><div class="img-pick"><div id="box_p1"></div><input type="file" accept="image/*" data-tpick="p1" style="margin:0"></div></div>' +
+
+    '<div class="tier-box"><div class="row">' +
+      '<div style="flex:2"><label class="lbl">🥈 ২য় পুরস্কারের নাম</label><input id="p2Name" placeholder="যেমন: ইলেকট্রিক কেটলি" value="'+esc(t.p2Name||"")+'"></div>' +
+      '<div><label class="lbl">মিনিমাম কয়েন</label><input id="p2Min" type="number" min="0" placeholder="300" value="'+(Number(t.p2Min)||0)+'"></div>' +
+    '</div><div class="img-pick"><div id="box_p2"></div><input type="file" accept="image/*" data-tpick="p2" style="margin:0"></div></div>' +
+
+    '<div class="tier-box"><div class="row">' +
+      '<div style="flex:2"><label class="lbl">🥉 ৩য় পুরস্কারের নাম</label><input id="p3Name" placeholder="যেমন: ডিনার সেট" value="'+esc(t.p3Name||"")+'"></div>' +
+      '<div><label class="lbl">মিনিমাম কয়েন</label><input id="p3Min" type="number" min="0" placeholder="150" value="'+(Number(t.p3Min)||0)+'"></div>' +
+    '</div><div class="img-pick"><div id="box_p3"></div><input type="file" accept="image/*" data-tpick="p3" style="margin:0"></div></div>' +
+
+    '<p class="meta" style="margin:4px 0 8px">💡 মিনিমাম কয়েন ০ রাখলে কোনো লিমিট থাকবে না। লিমিট দিলে ওই কয়েন পূরণ হলেই গিফট আনলক হবে।</p>' +
     '<button class="btn full" id="tSave">টিম ও পুরস্কার সেভ করুন</button></div></main>';
 
   drawTeamImgBoxes();
@@ -466,9 +518,9 @@ function renderTeamForm(){
       type: "team",
       name: v("tName"),
       order: Number(v("tOrd")) || 1,
-      p1Name: v("p1Name"), p1Img: teamImgs.p1,
-      p2Name: v("p2Name"), p2Img: teamImgs.p2,
-      p3Name: v("p3Name"), p3Img: teamImgs.p3
+      p1Name: v("p1Name"), p1Min: Math.max(0, Number(v("p1Min")) || 0), p1Img: teamImgs.p1,
+      p2Name: v("p2Name"), p2Min: Math.max(0, Number(v("p2Min")) || 0), p2Img: teamImgs.p2,
+      p3Name: v("p3Name"), p3Min: Math.max(0, Number(v("p3Min")) || 0), p3Img: teamImgs.p3
     };
     if(!o.name) return toast("টিমের নাম দিন");
     var btn = document.getElementById("tSave");
@@ -484,10 +536,12 @@ function renderTeamForm(){
   };
 }
 
-// ---------- ৪. মেডিসিন অ্যাড ও কয়েন সেট ----------
+// ---------- ৪. মেডিসিন ও বক্স MRP সেট ----------
 function renderMeds(){
-  var h = shellHead() + '<main><div class="top"><h2>মেডিসিন ও বক্স কয়েন ('+bn(meds.length)+')</h2>' +
+  var rate = getCoinRate();
+  var h = shellHead() + '<main><div class="top"><h2>মেডিসিন ও বক্স MRP ('+bn(meds.length)+')</h2>' +
     '<div style="display:flex;gap:6px"><button class="btn ghost" id="addMed">+ নতুন মেডিসিন</button><button class="btn" id="saveMeds">সেভ করুন</button></div></div>' +
+    '<div class="rate-note">🔒 গোপন হিসাব (কেমিস্ট দেখবে না): প্রতি ৳'+moneyBn(rate)+' MRP অর্ডারে = ★১ কয়েন</div>' +
     '<input id="medSrch" placeholder="মেডিসিন খুঁজুন..." value="'+esc(medFilter)+'"><div class="card">';
   var t = medFilter.toLowerCase(), cnt = 0;
   meds.forEach(function(m, i){
@@ -495,7 +549,7 @@ function renderMeds(){
     cnt++;
     h += '<div class="pt-row">' +
       '<div class="mname"><b>'+esc(m.name)+'</b>'+(m.active===false?' <span class="tag t-no">বন্ধ</span>':'')+'</div>' +
-      '<input type="number" min="0" data-mpt="'+i+'" value="'+(m.pts||0)+'" title="প্রতি বক্স কয়েন">' +
+      '<input type="number" min="0" data-mrp="'+i+'" value="'+(m.mrp||0)+'" placeholder="MRP ৳" title="প্রতি বক্স MRP টাকা">' +
       '<button class="mini" data-me="'+i+'">এডিট</button>' +
       '<button class="mini del" data-md="'+i+'">✕</button>' +
       '</div>';
@@ -510,16 +564,16 @@ function renderMeds(){
 }
 
 function renderMedForm(){
-  var m = editMedIdx!==null ? meds[editMedIdx] : { name: "", pts: 0, active: true };
+  var m = editMedIdx!==null ? meds[editMedIdx] : { name: "", mrp: 0, active: true };
   app.innerHTML = '<header><h1>'+(editMedIdx!==null?'মেডিসিন এডিট':'নতুন মেডিসিন যোগ করুন')+'</h1><button id="mback">← ফিরুন</button></header>' +
     '<main><div class="card">' +
     '<label class="lbl">মেডিসিনের নাম</label><input id="mName" placeholder="যেমন: Napa 500 mg" value="'+esc(m.name)+'">' +
-    '<label class="lbl">প্রতি বক্স অর্ডারে কয়েন</label><input id="mPts" type="number" min="0" placeholder="যেমন: 5" value="'+(m.pts||0)+'">' +
+    '<label class="lbl">প্রতি বক্স MRP (টাকা)</label><input id="mMrp" type="number" min="0" placeholder="যেমন: 400" value="'+(m.mrp||0)+'">' +
     '<label class="lbl">অবস্থা</label><select id="mAct"><option value="1"'+(m.active!==false?' selected':'')+'>চালু (অর্ডার পেজে দেখাবে)</option><option value="0"'+(m.active===false?' selected':'')+'>বন্ধ (লুকানো থাকবে)</option></select>' +
     '<button class="btn full" id="mSave">সেভ করুন</button></div></main>';
   document.getElementById("mback").onclick = renderMeds;
   document.getElementById("mSave").onclick = async function(){
-    var obj = { name: v("mName"), pts: Math.max(0, Number(v("mPts"))||0), active: v("mAct")==="1" };
+    var obj = { name: v("mName"), mrp: Math.max(0, Number(v("mMrp"))||0), active: v("mAct")==="1" };
     if(!obj.name) return toast("মেডিসিনের নাম দিন");
     if(editMedIdx!==null) meds[editMedIdx] = obj;
     else meds.unshift(obj);
@@ -615,14 +669,24 @@ function renderForm(){
 // ---------- ৬. সেটিংস ----------
 function renderSettings(){
   var wa = settings.whatsapp || WHATSAPP_NUMBER;
+  var rate = getCoinRate();
+  var note = settings.orderNote || "";
   var em = auth.currentUser ? auth.currentUser.email : "";
   app.innerHTML = shellHead() + '<main>' +
     '<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">লগইন করা অ্যাডমিন</h2>' +
     '<div class="meta">ইমেইল: <b>'+esc(em)+'</b></div></div>' +
+    '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">অর্ডার পেজের মেসেজ / নির্দেশনা</h2>' +
+    '<label class="lbl">কেমিস্টরা অর্ডার পেজের উপরে যে লেখাটি দেখবে (কয়েনের সূত্র গোপন থাকবে)</label>' +
+    '<textarea id="setNote" rows="2" placeholder="যেমন: প্রয়োজনীয় বক্স সংখ্যা দিন। দুপুর ২টার আগে অর্ডার করলে আজই ডেলিভারি পাবেন।">'+esc(note)+'</textarea>' +
+    '<button class="btn" id="saveNote">মেসেজ সেভ করুন</button></div>' +
+    '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">কয়েন হিসাবের হার (গোপন · শুধু আপনার জন্য)</h2>' +
+    '<label class="lbl">কত টাকা MRP অর্ডারে ★১ কয়েন যোগ হবে? (যেমন: 500 বা 400)</label>' +
+    '<input id="setRate" type="number" min="1" value="'+rate+'">' +
+    '<button class="btn ghost" id="saveRate">হার সেভ করুন</button></div>' +
     '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">হোয়াটসঅ্যাপ নম্বর</h2>' +
     '<label class="lbl">অর্ডার রিসিভ করার নম্বর (880 সহ)</label>' +
     '<input id="setWa" type="tel" value="'+esc(wa)+'">' +
-    '<button class="btn" id="saveWa">নম্বর সেভ করুন</button></div>' +
+    '<button class="btn ghost" id="saveWa">নম্বর সেভ করুন</button></div>' +
     '<div class="card"><h2 style="margin:0 0 8px;font-size:1.05rem">অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h2>' +
     '<label class="lbl">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>' +
     '<input id="newAdmPass" type="password" placeholder="নতুন পাসওয়ার্ড">' +
@@ -632,9 +696,9 @@ function renderSettings(){
 
 // ---------- ইভেন্ট হ্যান্ডলার ----------
 app.addEventListener("input", function(e){
-  if(e.target.dataset.mpt !== undefined){
-    var idx = Number(e.target.dataset.mpt);
-    meds[idx].pts = Math.max(0, Number(e.target.value) || 0);
+  if(e.target.dataset.mrp !== undefined){
+    var idx = Number(e.target.dataset.mrp);
+    meds[idx].mrp = Math.max(0, Number(e.target.value) || 0);
   }
 });
 
@@ -645,7 +709,19 @@ app.addEventListener("click", async function(e){
   if(e.target.id === "addTm"){ editTeamId=null; return renderTeamForm(); }
   if(e.target.id === "addMed"){ editMedIdx=null; return renderMedForm(); }
   if(e.target.id === "toggleSum"){ showDaySum = !showDaySum; return renderOrders(); }
-  if(e.target.id === "saveMeds"){ await saveMedsToDb(); return toast("সব মেডিসিন ও কয়েন সেভ হয়েছে!"); }
+  if(e.target.id === "saveMeds"){ await saveMedsToDb(); return toast("সব মেডিসিনের MRP সেভ হয়েছে!"); }
+  if(e.target.id === "saveNote"){
+    var nt = v("setNote");
+    await db.collection("config").doc("settings").set({ orderNote: nt }, { merge: true });
+    settings.orderNote = nt;
+    return toast("অর্ডার পেজের মেসেজ সেভ হয়েছে!");
+  }
+  if(e.target.id === "saveRate"){
+    var r = Math.max(1, Number(v("setRate")) || 0);
+    await db.collection("config").doc("settings").set({ coinRate: r }, { merge: true });
+    settings.coinRate = r;
+    return toast("প্রতি ৳"+moneyBn(r)+" MRP = ★১ কয়েন সেভ হয়েছে!");
+  }
   if(e.target.id === "saveWa"){
     var wa = v("setWa").replace(/\D/g,"");
     if(wa.length<11) return toast("সঠিক নম্বর দিন (যেমন: 8801XXXXXXXXX)");

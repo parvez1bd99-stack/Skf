@@ -39,15 +39,19 @@ input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10
 .sq small{display:block;font-size:.76rem;color:var(--muted);line-height:1.3}
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--deep);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;margin-bottom:12px}
 h2{font-size:1.05rem;margin:0 0 10px}
+.sub-h{color:var(--muted);font-size:.8rem;font-weight:400}
 .prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.prize{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#f8fcf9}
-.prize img{width:100%;height:82px;object-fit:contain;border-radius:8px;background:#fff;margin-bottom:6px;cursor:zoom-in;display:block}
-.prize .pno{font-size:.75rem;font-weight:700;color:var(--sun-ink);background:var(--sun-soft);display:inline-block;padding:1px 8px;border-radius:99px;margin-bottom:3px}
-.prize b{display:block;font-size:.84rem;line-height:1.3}
+.prize{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:#f8fcf9;display:flex;flex-direction:column;align-items:center}
+.prize img{width:100%;height:78px;object-fit:contain;border-radius:8px;background:#fff;margin-bottom:6px;cursor:zoom-in;display:block}
+.prize .pno{font-size:.73rem;font-weight:700;color:var(--sun-ink);background:var(--sun-soft);display:inline-block;padding:1px 7px;border-radius:99px;margin-bottom:4px}
+.prize b{display:block;font-size:.83rem;line-height:1.3;margin-bottom:4px}
+.prize .pmin{font-size:.72rem;padding:1px 7px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);margin-top:auto}
+.prize .pmin.hit{background:#e6f5ec;border-color:#9dd6b5;color:var(--accent);font-weight:700}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0;padding-bottom:0}
 .row small{display:block;color:var(--muted);font-size:.82rem}
 .row.isme{background:#effaf3;margin:0 -10px;padding:10px;border-radius:10px}
+.row.sep{margin-top:6px;border-top:2px dashed var(--line)}
 .badge{font-size:.75rem;padding:2px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
 .b-pend{background:var(--sun-soft);color:var(--sun-ink)}
 .b-ok{background:#e6f5ec;color:var(--accent)}
@@ -58,6 +62,7 @@ h2{font-size:1.05rem;margin:0 0 10px}
 .rank.top2{background:#e2e8f0;color:#334155}
 .rank.top3{background:#fed7aa;color:#7c2d12}
 .me-tag{background:var(--accent);color:#fff;font-size:.7rem;padding:1px 6px;border-radius:6px;margin-left:5px}
+.win-tag{background:var(--sun-soft);color:var(--sun-ink);font-size:.72rem;padding:1px 7px;border-radius:99px;font-weight:600;display:inline-block;margin-top:2px}
 .zoom{position:fixed;inset:0;background:rgba(10,30,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:20}
 .zoom.show{display:flex}
 .zoom img{max-width:100%;max-height:74vh;border-radius:12px;background:#fff;object-fit:contain}
@@ -217,25 +222,56 @@ async function loadDashboard(){
       teamBoard.sort(function(a,b){ return b.pts - a.pts; });
     }
 
-    var myRank = 0;
-    teamBoard.forEach(function(b, idx){ if(b.cid === me.id) myRank = idx + 1; });
-
-    var motText = "";
-    if(myTeam && myRank > 0){
-      if(myRank === 1){
-        motText = coins.earned > 0 ? "🏆 দারুণ! আপনি এখন "+esc(myTeam.name)+"-এ ১ম স্থানে আছেন! লিড ধরে রাখুন।"
-                                   : "🚀 এই মাসে এখনো কারো কয়েন জমেনি — আজই অর্ডার করে ১ম স্থান দখল করুন!";
-      } else {
-        var diff1 = Math.max(1, teamBoard[0].pts - coins.earned + 1);
-        motText = "🔥 আপনি এখন "+bn(myRank)+" নম্বরে আছেন! ১ম স্থান দখল করতে আরও ★"+bn(diff1)+" কয়েন দরকার।";
-        if(myRank > 3 && teamBoard.length >= 3){
-          var diff3 = Math.max(1, teamBoard[2].pts - coins.earned + 1);
-          motText += " (সেরা ৩-এ উঠতে ★"+bn(diff3)+" কয়েন)";
-        }
-      }
+    var prizes = [];
+    if(myTeam){
+      if(myTeam.p1Name || Number(myTeam.p1Min)>0) prizes.push({ tier: "১ম পুরস্কার", medal: "🥇 ১ম", name: myTeam.p1Name || "১ম গিফট", min: Number(myTeam.p1Min)||0, img: myTeam.p1Img, taken: false });
+      if(myTeam.p2Name || Number(myTeam.p2Min)>0) prizes.push({ tier: "২য় পুরস্কার", medal: "🥈 ২য়", name: myTeam.p2Name || "২য় গিফট", min: Number(myTeam.p2Min)||0, img: myTeam.p2Img, taken: false });
+      if(myTeam.p3Name || Number(myTeam.p3Min)>0) prizes.push({ tier: "৩য় পুরস্কার", medal: "🥉 ৩য়", name: myTeam.p3Name || "৩য় গিফট", min: Number(myTeam.p3Min)||0, img: myTeam.p3Img, taken: false });
     }
 
-    dashData = { me: me, coins: coins, orders: orders, myTeam: myTeam, teamBoard: teamBoard, myRank: myRank, motText: motText };
+    var wonByCid = {};
+    teamBoard.forEach(function(b){
+      if(b.pts > 0){
+        for(var k=0; k<prizes.length; k++){
+          if(!prizes[k].taken && b.pts >= prizes[k].min){
+            prizes[k].taken = true;
+            wonByCid[b.cid] = prizes[k];
+            break;
+          }
+        }
+      }
+    });
+
+    var myRank = 0;
+    teamBoard.forEach(function(b, idx){ if(b.cid === me.id) myRank = idx + 1; });
+    var myWon = wonByCid[me.id] || null;
+
+    var motText = "";
+    if(myTeam && prizes.length){
+      if(myWon){
+        if(myWon === prizes[0]){
+          motText = "🏆 দারুণ! আপনি "+myWon.tier+" ("+esc(myWon.name)+") জয়ের অবস্থানে আছেন! লিড ধরে রাখুন।";
+        } else {
+          var target1 = Math.max(prizes[0].min, myRank > 1 ? teamBoard[0].pts + 1 : 0);
+          var need1 = Math.max(1, target1 - coins.earned);
+          motText = "🎁 "+myWon.tier+" আনলক পথে! "+prizes[0].tier+" পেতে আরও ★"+bn(need1)+" কয়েন দরকার।";
+        }
+      } else {
+        var untakenMins = prizes.filter(function(p){ return !p.taken && p.min > coins.earned; }).map(function(p){ return p.min; });
+        if(untakenMins.length){
+          var lowMin = Math.min.apply(null, untakenMins);
+          motText = "🎯 গিফট আনলক করতে আরও ★"+bn(lowMin - coins.earned)+" কয়েন দরকার (মিনিমাম টার্গেট ★"+bn(lowMin)+")!";
+        } else if(teamBoard.length >= prizes.length){
+          var needTop = Math.max(1, teamBoard[prizes.length - 1].pts - coins.earned + 1);
+          motText = "🔥 গিফট জোনে উঠতে আরও ★"+bn(needTop)+" কয়েন দরকার!";
+        }
+      }
+    } else if(myTeam && myRank > 0){
+      motText = myRank === 1 ? "🏆 আপনি এখন "+esc(myTeam.name)+"-এ ১ম স্থানে আছেন!"
+                             : "🔥 আপনি "+bn(myRank)+" নম্বরে! ১ম হতে আরও ★"+bn(Math.max(1, teamBoard[0].pts - coins.earned + 1))+" কয়েন দরকার।";
+    }
+
+    dashData = { me: me, coins: coins, orders: orders, myTeam: myTeam, teamBoard: teamBoard, myRank: myRank, prizes: prizes, wonByCid: wonByCid, motText: motText };
     renderDashboard();
   }catch(e){
     app.innerHTML = '<header><div><h1>'+esc(me.shop)+'</h1></div><button id="out">লগআউট</button></header>' +
@@ -244,12 +280,20 @@ async function loadDashboard(){
   }
 }
 
+function boardRowHtml(b, pos, isMe, won, extraClass){
+  var rCls = pos===1 ? "top1" : pos===2 ? "top2" : pos===3 ? "top3" : "";
+  var rTxt = pos===1 ? "🥇" : pos===2 ? "🥈" : pos===3 ? "🥉" : bn(pos);
+  return '<div class="row'+(isMe?' isme':'')+(extraClass?' '+extraClass:'')+'"><div><span class="rank '+rCls+'">'+rTxt+'</span><b>'+esc(b.shop)+'</b>' +
+         (isMe?'<span class="me-tag">আপনি</span>':'') +
+         (won ? '<br><span class="win-tag">🎁 '+esc(won.tier+': '+won.name)+'</span>' : '') +
+         '</div><b>★ '+bn(b.pts)+'</b></div>';
+}
+
 function renderDashboard(){
   var d = dashData, me = d.me, coins = d.coins, myTeam = d.myTeam, teamBoard = d.teamBoard, myRank = d.myRank;
   var h = '<header><div><h1>'+esc(me.shop)+'</h1><small>আইডি: '+esc(me.id)+(myTeam?' · '+esc(myTeam.name):'')+'</small></div><button id="out">লগআউট</button></header><main>';
 
   if(view === "home"){
-    // ওয়ালেট কার্ড
     h += '<div class="wallet"><div class="top"><div><small>চলতি মাসের অর্জিত কয়েন</small><div class="bal">★ '+bn(coins.earned)+'</div></div>' +
          '<span class="badge" style="background:#fff;color:var(--sun-ink)">'+monthLabelBn()+'</span></div>' +
          '<div class="stats">' +
@@ -260,7 +304,6 @@ function renderDashboard(){
          (d.motText ? '<div class="mot">'+d.motText+'</div>' : '') +
          '<div class="note">📅 মাসের শেষ দিন হিসাব হবে ও নতুন মাসের ১ তারিখে কয়েন ০ হবে।</div></div>';
 
-    // ৪টি স্কয়ার বাটন
     var rankSub = myTeam && myRank ? 'র‍্যাংক '+bn(myRank)+' · '+bn(d.orders.length)+'টি অর্ডার' : 'পুরস্কার, র‍্যাংক ও অর্ডার';
     h += '<div class="grid4">' +
          '<a class="sq c1" href="order.html"><div class="ico-wrap">📦</div><b>মেডিসিন অর্ডার</b><small>বক্স দিন, কয়েন জমান</small></a>' +
@@ -269,32 +312,32 @@ function renderDashboard(){
          '<a class="sq c4" href="pharmacy-management.html"><div class="ico-wrap">🏪</div><b>ফার্মেসি ম্যানেজ</b><small>দোকান ও স্টক হিসাব</small></a>' +
          '</div>';
   } else {
-    // টিম পুরস্কার, লিডারবোর্ড ও অর্ডার তালিকা
     h += '<button type="button" class="back-btn" id="backHome">← ড্যাশবোর্ডে ফিরুন</button>';
 
-    if(myTeam && (myTeam.p1Name || myTeam.p2Name || myTeam.p3Name)){
-      h += '<div class="card"><h2>🎁 '+esc(myTeam.name)+' — সেরা ৩ জন পাবেন</h2><div class="prizes">';
-      [
-        { lbl: "🥇 ১ম পুরস্কার", name: myTeam.p1Name, img: myTeam.p1Img },
-        { lbl: "🥈 ২য় পুরস্কার", name: myTeam.p2Name, img: myTeam.p2Img },
-        { lbl: "🥉 ৩য় পুরস্কার", name: myTeam.p3Name, img: myTeam.p3Img }
-      ].forEach(function(p){
-        h += '<div class="prize"><span class="pno">'+p.lbl+'</span>' +
-             (validImg(p.img) ? '<img src="'+p.img+'" data-zoom-title="'+esc(p.lbl+': '+(p.name||''))+'" alt="">' : '') +
-             '<b>'+esc(p.name || "—")+'</b></div>';
+    if(myTeam && d.prizes.length){
+      h += '<div class="card"><h2>🎁 '+esc(myTeam.name)+' — পুরস্কার ও টার্গেট</h2><div class="prizes">';
+      d.prizes.forEach(function(p){
+        var hit = p.min > 0 && coins.earned >= p.min;
+        var minTxt = p.min > 0 ? (hit ? '✓ ★'+bn(p.min)+'+' : 'টার্গেট ★'+bn(p.min)+'+') : 'লিমিট নেই';
+        h += '<div class="prize"><span class="pno">'+p.medal+'</span>' +
+             (validImg(p.img) ? '<img src="'+p.img+'" data-zoom-title="'+esc(p.tier+': '+p.name+(p.min>0?' (মিনিমাম ★'+bn(p.min)+'+)':''))+'" alt="">' : '') +
+             '<b>'+esc(p.name)+'</b>' +
+             '<span class="pmin'+(hit?' hit':'')+'">'+minTxt+'</span></div>';
       });
       h += '</div></div>';
     }
 
     if(myTeam && teamBoard.length){
-      h += '<div class="card"><h2>🏆 '+esc(myTeam.name)+' — লাইভ প্রতিযোগিতা</h2>';
-      teamBoard.forEach(function(b, idx){
-        var pos = idx + 1;
-        var rCls = pos===1 ? "top1" : pos===2 ? "top2" : pos===3 ? "top3" : "";
-        var rTxt = pos===1 ? "🥇" : pos===2 ? "🥈" : pos===3 ? "🥉" : bn(pos);
-        h += '<div class="row'+(b.cid===me.id?' isme':'')+'"><div><span class="rank '+rCls+'">'+rTxt+'</span><b>'+esc(b.shop)+'</b>'+(b.cid===me.id?'<span class="me-tag">আপনি</span>':'')+'</div>' +
-             '<b>★ '+bn(b.pts)+'</b></div>';
+      var totalMem = teamBoard.length;
+      var subTxt = totalMem > 20 ? ' <span class="sub-h">(সেরা ২০ / মোট '+bn(totalMem)+' জন)</span>' : ' <span class="sub-h">('+bn(totalMem)+' জন)</span>';
+      h += '<div class="card"><h2>🏆 '+esc(myTeam.name)+' — লাইভ প্রতিযোগিতা'+subTxt+'</h2>';
+      teamBoard.slice(0, 20).forEach(function(b, idx){
+        h += boardRowHtml(b, idx + 1, b.cid === me.id, d.wonByCid[b.cid], "");
       });
+      if(myRank > 20){
+        var meRow = teamBoard[myRank - 1];
+        h += boardRowHtml(meRow, myRank, true, d.wonByCid[me.id], "sep");
+      }
       h += '</div>';
     } else if(!myTeam){
       h += '<div class="card" style="color:var(--muted);font-size:.9rem">আপনাকে এখনো কোনো প্রতিযোগিতা টিমে যুক্ত করা হয়নি। অ্যাডমিন টিম সেট করলে এখানে পুরস্কার ও অবস্থান দেখতে পাবেন।</div>';
