@@ -63,6 +63,18 @@ h2{font-size:1.05rem;margin:0 0 10px}
 .rank.top3{background:#fed7aa;color:#7c2d12}
 .me-tag{background:var(--accent);color:#fff;font-size:.7rem;padding:1px 6px;border-radius:6px;margin-left:5px}
 .win-tag{background:var(--sun-soft);color:var(--sun-ink);font-size:.72rem;padding:1px 7px;border-radius:99px;font-weight:600;display:inline-block;margin-top:2px}
+.ord{border-bottom:1px solid var(--line)}
+.ord:last-child{border-bottom:0}
+.ord-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ord-head small{display:block;color:var(--muted);font-size:.82rem}
+.ord-head .r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ord-head .chev{color:var(--muted);font-size:.8rem;transition:transform .15s}
+.ord.open .chev{transform:rotate(180deg)}
+.ord-body{display:none;background:#f8fcf9;border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:0 0 12px}
+.ord.open .ord-body{display:block}
+.ord-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.ord-item:last-child{border-bottom:0}
+.ord-item b{white-space:nowrap;color:var(--deep)}
 .zoom{position:fixed;inset:0;background:rgba(10,30,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:20}
 .zoom.show{display:flex}
 .zoom img{max-width:100%;max-height:74vh;border-radius:12px;background:#fff;object-fit:contain}
@@ -89,6 +101,14 @@ var app = document.getElementById("app");
 var loginBusy = false, dashData = null, view = "home";
 
 function sec(t){ return (t && t.seconds) ? t.seconds : 0; }
+function fmtOrderDate(o){
+  var sc = sec(o.createdAt);
+  if(!sc) return "তারিখ নেই";
+  var d = new Date(sc*1000);
+  var mn = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  var hh = d.getHours(), ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+  return bn(d.getDate())+" "+mn[d.getMonth()]+" "+bn(d.getFullYear())+", "+bn(hh)+":"+bn(String(d.getMinutes()).padStart(2,"0"))+" "+ap;
+}
 function validImg(s){ return typeof s === "string" && s.indexOf("data:image/") === 0; }
 
 document.getElementById("zClose").onclick = function(){ document.getElementById("zoom").classList.remove("show"); };
@@ -345,14 +365,19 @@ function renderDashboard(){
 
     h += '<div class="card"><h2>📋 এই মাসের মেডিসিন অর্ডার ('+bn(d.orders.length)+')</h2>';
     if(!d.orders.length) h += '<div style="color:var(--muted);font-size:.9rem">এই মাসে এখনো কোনো অর্ডার নেই।</div>';
-    d.orders.slice(0, 15).forEach(function(o){
-      var boxCount = (o.items||[]).reduce(function(s,i){ return s + (i.qty||0); }, 0);
+    d.orders.forEach(function(o, oi){
+      var its = o.items||[];
+      var boxCount = its.reduce(function(s,i){ return s + (i.qty||0); }, 0);
       var st = o.status==="confirmed" ? '<span class="badge b-ok">কনফার্ম (+★'+bn(o.totalPoints||0)+')</span>'
              : o.status==="rejected" ? '<span class="badge b-no">বাতিল</span>'
              : '<span class="badge b-pend">অপেক্ষমান (★'+bn(o.totalPoints||0)+')</span>';
-      var preview = (o.items||[]).map(function(i){ return i.name+" ("+bn(i.qty)+")"; }).slice(0,3).join(", ");
-      h += '<div class="row"><div><b>'+bn((o.items||[]).length)+'টি প্রোডাক্ট · '+bn(boxCount)+' বক্স</b>' +
-           '<small>'+esc(preview)+(o.items&&o.items.length>3?"...":"")+'</small></div>'+st+'</div>';
+      var body = o.type==="adjust"
+        ? '<div class="ord-item"><span>'+esc(o.note||"অ্যাডমিন সমন্বয়")+'</span></div>'
+        : its.map(function(i){ return '<div class="ord-item"><span>'+esc(i.name)+'</span><b>'+bn(i.qty||0)+' বক্স</b></div>'; }).join("");
+      h += '<div class="ord" id="ord'+oi+'"><div class="ord-head" data-ord="'+oi+'"><div><b>📅 '+fmtOrderDate(o)+'</b>' +
+           '<small>'+bn(its.length)+'টি প্রোডাক্ট · মোট '+bn(boxCount)+' বক্স</small></div>' +
+           '<div class="r">'+st+'<span class="chev">▼</span></div></div>' +
+           '<div class="ord-body">'+body+'</div></div>';
     });
     h += '</div>';
   }
@@ -365,6 +390,10 @@ function renderDashboard(){
   if(ob) ob.onclick = function(){ view = "board"; renderDashboard(); window.scrollTo(0,0); };
   var bh = document.getElementById("backHome");
   if(bh) bh.onclick = function(){ view = "home"; renderDashboard(); window.scrollTo(0,0); };
+
+  app.querySelectorAll(".ord-head").forEach(function(hd){
+    hd.onclick = function(){ document.getElementById("ord"+hd.dataset.ord).classList.toggle("open"); };
+  });
 
   app.querySelectorAll(".prize img").forEach(function(im){
     im.onclick = function(){
