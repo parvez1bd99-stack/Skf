@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doctor Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color:#172033}
+header{background:#0866d6;color:white;padding:16px;position:sticky;top:0;z-index:5}
+h2{margin:0;font-size:21px}.sub{font-size:12px;margin-top:4px}
+main{max-width:800px;margin:auto;padding:10px}
+.card{background:white;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{text-align:center;background:#edf5ff;padding:10px;border-radius:9px;font-size:12px}
+.stat b{display:block;color:#0866d6;font-size:20px}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr;gap:7px}
+input,select,textarea,button{width:100%;padding:10px;border:1px solid #ccd4df;border-radius:8px;font-size:14px}
+textarea{min-height:65px}
+button{background:#0866d6;color:white;border:0;font-weight:bold;min-height:42px}
+.green{background:#198754}.gray{background:#64748b}.red{background:#dc3545}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hidden{display:none}
+.doctor{border:1px solid #e0e6ee;padding:11px;border-radius:10px;margin-top:8px;position:relative}
+.name{font-size:17px;font-weight:bold;color:#0866d6;padding-right:45px}
+.tag{display:inline-block;background:#e9f3ff;color:#0758ae;padding:3px 7px;border-radius:15px;font-size:11px;margin:3px}
+.daytag{display:inline-block;background:#e8f7ee;color:#14733c;padding:4px 8px;border-radius:15px;font-size:12px;margin:3px}
+.info{font-size:13px;color:#586578;line-height:1.6}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.days label{display:flex;align-items:center;gap:5px;background:#f1f5f9;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.days input{width:auto}
+.chamberBox{border:1px solid #dce3ec;border-radius:10px;padding:10px;margin-top:10px;background:#fafcff}
+.chamberTitle{font-weight:bold;color:#0758ae;margin-bottom:8px}
+.chamberList{margin-top:10px}
+.moreBtn{
+position:absolute;
+right:10px;
+top:10px;
+width:36px;
+height:36px;
+min-height:36px;
+padding:0;
+border-radius:50%;
+font-size:24px;
+line-height:36px;
+background:#edf5ff;
+color:#0866d6;
+border:1px solid #d7e7fa
+}
+.visitBtn{
+position:absolute;
+right:54px;
+top:10px;
+width:36px;
+height:36px;
+min-height:36px;
+padding:0;
+border-radius:50%;
+font-size:20px;
+line-height:36px;
+background:#f1f5f9;
+color:#64748b;
+border:1px solid #d7dee8
+}
+.visitBtn.done{
+background:#198754;
+color:white;
+border-color:#198754
+}
+.actions{
+display:none;
+margin-top:12px;
+padding-top:10px;
+border-top:1px solid #e5eaf0
+}
+.actions.show{display:grid}
+.actionBtn{min-height:38px;padding:8px;font-size:13px}
+@media(max-width:600px){
+.search,.row{grid-template-columns:1fr}
+.buttons{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🩺 Doctor Manager</h2>
+<div class="sub">অফলাইন Doctor Database</div>
+</header>
+
+<main>
+
+<div class="card">
+<div class="stats">
+<div class="stat"><b id="total">0</b>ডাক্তার</div>
+<div class="stat"><b id="chambers">0</b>চেম্বার</div>
+<div class="stat"><b id="results">0</b>ফলাফল</div>
+</div>
+</div>
+
+<div class="card">
+<div class="search">
+<input id="search" placeholder="🔎 নাম / রোগ / চেম্বার">
+<select id="day">
+<option value="">সব দিন</option>
+<option>শনিবার</option>
+<option>রবিবার</option>
+<option>সোমবার</option>
+<option>মঙ্গলবার</option>
+<option>বুধবার</option>
+<option>বৃহস্পতিবার</option>
+<option>শুক্রবার</option>
+</select>
+<select id="spec">
+<option value="">সব বিষয়</option>
+</select>
+</div>
+</div>
+
+<div class="card">
+<div class="buttons">
+<button onclick="formShow()">➕ ডাক্তার</button>
+<button class="green" onclick="backup()">⬇️ Backup</button>
+<button class="gray" onclick="file.click()">⬆️ Restore</button>
+<button class="red" onclick="clearDB()">🗑️ Clear</button>
+</div>
+<input id="file" type="file" accept=".json" hidden onchange="restore(event)">
+</div>
+
+<div class="card hidden" id="form">
+<h3 id="formTitle">নতুন ডাক্তার</h3>
+
+<div class="row">
+<input id="name" placeholder="ডাক্তারের নাম">
+<input id="qualification" placeholder="যোগ্যতা">
+</div>
+
+<br>
+
+<input id="specialties" placeholder="রোগ/সমস্যা (কমা দিয়ে লিখুন)">
+
+<br><br>
+
+<div>
+<b style="font-size:14px">🏥 চেম্বারসমূহ</b>
+<div id="chamberForm"></div>
+<br>
+<button class="gray" onclick="addChamber()">➕ আরও চেম্বার</button>
+</div>
+
+<br>
+
+<textarea id="notes" placeholder="অতিরিক্ত নোট"></textarea>
+
+<br><br>
+
+<div class="row">
+<button onclick="save()">💾 Save</button>
+<button class="gray" onclick="formHide()">Cancel</button>
+</div>
+</div>
+
+<div id="list"></div>
+
+</main>
+
+<script>
+const DB="DoctorDB",STORE="doctors";
+let db,data=[],editId=null;
+const $=x=>document.getElementById(x);
+
+const dayNames=[
+"শনিবার","রবিবার","সোমবার","মঙ্গলবার",
+"বুধবার","বৃহস্পতিবার","শুক্রবার"
+];
+
+function today(){
+let d=new Date();
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+let r=indexedDB.open(DB,1);
+
+r.onupgradeneeded=e=>{
+e.target.result.createObjectStore(
+STORE,{keyPath:"id",autoIncrement:true}
+);
+};
+
+r.onsuccess=e=>{
+db=e.target.result;
+resolve(db);
+};
+
+r.onerror=()=>reject(r.error);
+});
+}
+
+async function getAll(){
+let d=await openDB();
+
+return new Promise((res,rej)=>{
+let r=d.transaction(STORE)
+.objectStore(STORE).getAll();
+
+r.onsuccess=()=>res(r.result);
+r.onerror=()=>rej(r.error);
+});
+}
+
+async function put(x){
+let d=await openDB();
+
+return new Promise((res,rej)=>{
+let r=d.transaction(STORE,"readwrite")
+.objectStore(STORE).put(x);
+
+r.onsuccess=()=>res();
+r.onerror=()=>rej(r.error);
+});
+}
+
+async function clearStore(){
+let d=await openDB();
+
+return new Promise((res,rej)=>{
+let r=d.transaction(STORE,"readwrite")
+.objectStore(STORE).clear();
+
+r.onsuccess=()=>res();
+r.onerror=()=>rej(r.error);
+});
+}
+
+async function remove(id){
+let d=await openDB();
+
+return new Promise((res,rej)=>{
+let r=d.transaction(STORE,"readwrite")
+.objectStore(STORE).delete(id);
+
+r.onsuccess=()=>res();
+r.onerror=()=>rej(r.error);
+});
+}
+
+function normalizeDoctor(x){
+
+if(!Array.isArray(x.chambers)){
+
+let days=Array.isArray(x.days)
+?x.days
+:(x.day?[x.day]:[]);
+
+x.chambers=[];
+
+if(x.chamber||x.address||x.time||days.length){
+
+x.chambers.push({
+name:x.chamber||"",
+address:x.address||"",
+days:days,
+time:x.time||""
+});
+
+}
+}
+
+delete x.day;
+delete x.days;
+delete x.chamber;
+delete x.address;
+delete x.time;
+
+return x;
+}
+
+async function load(){
+data=(await getAll()).map(normalizeDoctor);
+render();
+}
+
+function render(){
+
+let q=$("search").value.toLowerCase();
+let d=$("day").value;
+let s=$("spec").value;
+
+let specs=[
+...new Set(
+data.flatMap(x=>x.specialties||[])
+)
+].sort();
+
+$("spec").innerHTML=
+'<option value="">সব বিষয়</option>'+
+specs.map(x=>
+`<option ${x==s?"selected":""}>${esc(x)}</option>`
+).join("");
+
+let arr=data.filter(x=>{
+
+let chamberText=(x.chambers||[])
+.map(c=>[
+c.name,
+c.address,
+c.time,
+(c.days||[]).join(" ")
+].join(" "))
+.join(" ");
+
+let t=[
+x.name,
+x.qualification,
+x.notes,
+(x.specialties||[]).join(" "),
+chamberText
+].join(" ").toLowerCase();
+
+let hasDay=!d||(x.chambers||[])
+.some(c=>(c.days||[]).includes(d));
+
+return (!q||t.includes(q))
+&&hasDay
+&&(!s||(x.specialties||[]).includes(s));
+});
+
+$("total").textContent=data.length;
+
+let chamberCount=0;
+
+data.forEach(x=>{
+chamberCount+=(x.chambers||[]).length;
+});
+
+$("chambers").textContent=chamberCount;
+$("results").textContent=arr.length;
+
+$("list").innerHTML=arr.length
+?arr.map(card).join("")
+:'<div class="card" style="text-align:center">কোনো ডাক্তার পাওয়া যায়নি</div>';
+}
+
+function card(x){
+
+let chambers=x.chambers||[];
+
+if($("day").value){
+
+let selected=$("day").value;
+
+chambers=chambers.filter(c=>
+(c.days||[]).includes(selected)
+);
+}
+
+let visited=x.visitedDate===today();
+
+return `<div class="card doctor">
+
+<button class="visitBtn ${visited?"done":""}"
+onclick="visit(${x.id})"
+title="${visited?"আজ ভিজিট করা হয়েছে":"আজ ভিজিট সম্পন্ন করুন"}">
+${visited?"✓":"○"}
+</button>
+
+<button class="moreBtn"
+onclick="toggleActions(this)">＋</button>
+
+<div class="name">${esc(x.name)}</div>
+
+<div class="info">
+${esc(x.qualification||"")}
+</div>
+
+<div>
+${(x.specialties||[]).map(s=>
+`<span class="tag">${esc(s)}</span>`
+).join("")}
+</div>
+
+<div class="chamberList">
+
+${chambers.map(c=>`
+
+<div class="chamberBox">
+
+<div class="chamberTitle">
+🏥 ${esc(c.name||"চেম্বার")}
+</div>
+
+<div class="info">
+📍 ${esc(c.address||"")}
+</div>
+
+<div>
+<b style="font-size:13px">📅 বসেন:</b>
+${(c.days||[]).map(d=>
+`<span class="daytag">${esc(d)}</span>`
+).join("")}
+</div>
+
+${c.time?
+`<div class="info">⏰ ${esc(c.time)}</div>`
+:""}
+
+</div>
+
+`).join("")}
+
+</div>
+
+${x.notes?
+`<div class="info">📝 ${esc(x.notes)}</div>`
+:""}
+
+<div class="actions">
+
+<button class="actionBtn"
+onclick="edit(${x.id})">
+✏️ Edit
+</button>
+
+<button class="actionBtn red"
+onclick="del(${x.id})">
+🗑️ Delete
+</button>
+
+</div>
+
+</div>`;
+}
+
+async function visit(id){
+
+let x=data.find(a=>a.id==id);
+
+if(!x)return;
+
+if(x.visitedDate===today()){
+x.visitedDate="";
+}else{
+x.visitedDate=today();
+}
+
+await put(x);
+await load();
+}
+
+function toggleActions(btn){
+
+let actions=btn.parentElement.querySelector(".actions");
+
+let open=actions.classList.toggle("show");
+
+btn.textContent=open?"×":"＋";
+
+btn.style.background=open?"#0866d6":"#edf5ff";
+btn.style.color=open?"white":"#0866d6";
+}
+
+function esc(x){
+
+return String(x??"").replace(/[&<>"']/g,m=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[m]));
+}
+
+function formShow(){
+
+editId=null;
+
+$("formTitle").textContent="নতুন ডাক্তার";
+
+clearForm();
+
+addChamber();
+
+$("form").classList.remove("hidden");
+
+$("name").focus();
+}
+
+function formHide(){
+$("form").classList.add("hidden");
+}
+
+function clearForm(){
+
+[
+"name",
+"qualification",
+"specialties",
+"notes"
+].forEach(x=>$(x).value="");
+
+$("chamberForm").innerHTML="";
+}
+
+function addChamber(chamber={}){
+
+let box=document.createElement("div");
+
+box.className="chamberBox";
+
+box.innerHTML=`
+
+<div class="chamberTitle">
+🏥 চেম্বার
+</div>
+
+<input class="cname"
+placeholder="চেম্বার / ডায়াগনস্টিক সেন্টার"
+value="${esc(chamber.name||"")}">
+
+<br><br>
+
+<input class="caddress"
+placeholder="ঠিকানা / এলাকা"
+value="${esc(chamber.address||"")}">
+
+<br><br>
+
+<b style="font-size:13px">📅 কোন কোন দিন বসেন</b>
+
+<div class="days">
+
+${dayNames.map(d=>`
+<label>
+<input type="checkbox"
+class="cday"
+value="${d}"
+${(chamber.days||[]).includes(d)?"checked":""}>
+${d}
+</label>
+`).join("")}
+
+</div>
+
+<br>
+
+<input class="ctime"
+placeholder="সময়"
+value="${esc(chamber.time||"")}">
+
+<br><br>
+
+<button class="red"
+onclick="this.parentElement.remove()">
+🗑️ এই চেম্বার বাদ দিন
+</button>
+`;
+
+$("chamberForm").appendChild(box);
+}
+
+function edit(id){
+
+let x=data.find(a=>a.id==id);
+
+if(!x)return;
+
+editId=id;
+
+$("formTitle").textContent="ডাক্তারের তথ্য Edit";
+
+$("name").value=x.name||"";
+$("qualification").value=x.qualification||"";
+$("specialties").value=(x.specialties||[]).join(", ");
+$("notes").value=x.notes||"";
+
+$("chamberForm").innerHTML="";
+
+(x.chambers||[]).forEach(c=>addChamber(c));
+
+if(!(x.chambers||[]).length)addChamber();
+
+$("form").classList.remove("hidden");
+
+window.scrollTo({
+top:$("form").offsetTop-60,
+behavior:"smooth"
+});
+}
+
+async function save(){
+
+let name=$("name").value.trim();
+
+if(!name){
+alert("ডাক্তারের নাম দিন");
+return;
+}
+
+let chambers=[];
+
+document.querySelectorAll("#chamberForm .chamberBox")
+.forEach(box=>{
+
+let cname=box.querySelector(".cname").value.trim();
+let address=box.querySelector(".caddress").value.trim();
+let time=box.querySelector(".ctime").value.trim();
+
+let days=[
+...box.querySelectorAll(".cday:checked")
+].map(x=>x.value);
+
+if(cname||address||time||days.length){
+
+chambers.push({
+name:cname,
+address:address,
+days:days,
+time:time
+});
+
+}
+});
+
+if(!chambers.length){
+alert("কমপক্ষে একটি চেম্বার যোগ করুন");
+return;
+}
+
+for(let c of chambers){
+
+if(!c.name){
+alert("চেম্বারের নাম দিন");
+return;
+}
+
+if(!c.days.length){
+alert("প্রতিটি চেম্বারের কমপক্ষে একটি দিন নির্বাচন করুন");
+return;
+}
+}
+
+let x={
+name,
+qualification:$("qualification").value.trim(),
+
+specialties:$("specialties").value
+.split(",")
+.map(x=>x.trim())
+.filter(Boolean),
+
+chambers,
+
+notes:$("notes").value.trim()
+};
+
+if(editId!==null){
+
+let old=data.find(a=>a.id===editId);
+
+x.id=editId;
+x.visitedDate=old?.visitedDate||"";
+}
+
+try{
+
+await put(x);
+
+formHide();
+
+editId=null;
+
+await load();
+
+alert("তথ্য Save হয়েছে");
+
+}catch(e){
+
+alert("Save করা যায়নি");
+console.error(e);
+
+}
+}
+
+async function del(id){
+
+if(!confirm(
+"এই ডাক্তার ও তার সব চেম্বারের তথ্য মুছে ফেলবেন?"
+))return;
+
+await remove(id);
+
+await load();
+}
+
+async function backup(){
+
+let all=await getAll();
+
+if(!all.length){
+alert("Backup করার মতো তথ্য নেই");
+return;
+}
+
+let blob=new Blob([
+JSON.stringify({
+version:4,
+created:new Date().toISOString(),
+doctors:all
+},null,2)
+],{
+type:"application/json"
+});
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(blob);
+
+a.download="doctor-backup.json";
+
+a.click();
+
+setTimeout(()=>{
+URL.revokeObjectURL(a.href);
+},1000);
+}
+
+function restore(e){
+
+let f=e.target.files[0];
+
+if(!f)return;
+
+let r=new FileReader();
+
+r.onload=async()=>{
+
+try{
+
+let x=JSON.parse(r.result);
+let arr=Array.isArray(x)?x:x.doctors;
+
+if(!Array.isArray(arr))throw 1;
+
+if(!confirm(
+arr.length+
+" জন ডাক্তারের Backup Restore করবেন?\n\nবর্তমান Database-এর পুরোনো সব তথ্য মুছে যাবে এবং Backup-এর তথ্য বসবে।"
+))return;
+
+arr=arr.map(normalizeDoctor);
+
+await clearStore();
+
+for(let d of arr){
+
+delete d.id;
+
+await put(d);
+
+}
+
+await load();
+
+alert("Restore সফল হয়েছে");
+
+}catch(e){
+
+alert("ভুল বা অসম্পূর্ণ Backup file");
+
+console.error(e);
+
+}
+
+$("file").value="";
+};
+
+r.readAsText(f);
+}
+
+async function clearDB(){
+
+if(!data.length){
+
+alert("Database ইতিমধ্যে খালি");
+
+return;
+}
+
+if(!confirm(
+"⚠️ Database-এর সব ডাক্তার, চেম্বার ও তথ্য মুছে ফেলবেন?"
+))return;
+
+if(!confirm(
+"শেষবার নিশ্চিত করুন।\n\nসব তথ্য স্থায়ীভাবে মুছে যাবে।\n\nআগে Backup নিয়ে থাকলে পরে Restore করতে পারবেন।"
+))return;
+
+try{
+
+await clearStore();
+
+await load();
+
+alert("Database সফলভাবে Clear হয়েছে");
+
+}catch(e){
+
+alert("Database Clear করা যায়নি");
+
+console.error(e);
+
+}
+}
+
+$("search").addEventListener("input",render);
+$("day").addEventListener("change",render);
+$("spec").addEventListener("change",render);
+
+load();
+
+setInterval(()=>{
+render();
+},30000);
+</script>
+
+</body>
+</html>
