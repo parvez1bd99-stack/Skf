@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#e3f1e8">
+<title>দ্রুত অর্ডার</title>
+<style>
+:root{--bg:#e3f1e8;--card:#fff;--ink:#12261b;--muted:#4a6355;--line:#c3d9ca;--accent:#128c4a;--accent-ink:#fff;--on:#e6f5ec;--sun-soft:#fbf1da;--sun-ink:#7a5a12;color-scheme:light only;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:16px 14px 120px}
+.back{text-decoration:none;color:var(--accent);font-weight:700;font-size:.95rem;display:inline-block;margin-bottom:8px}
+h1{font-size:1.45rem;margin:6px 0 4px}
+p.sub{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.box input,input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.box input+input{margin-top:8px}
+input[type=search]{margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+li{border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+label.row{display:flex;align-items:center;gap:10px;padding:13px 12px;cursor:pointer}
+label.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.info{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.name{font-weight:500;word-break:break-word}
+.pt{font-size:.76rem;background:var(--sun-soft);color:var(--sun-ink);border-radius:99px;padding:2px 8px;white-space:nowrap;font-weight:600}
+.qty{display:none;align-items:center;gap:6px;flex:none}
+li.on .qty{display:flex}
+li.on{background:var(--on)}
+li.on .info{flex-direction:column;align-items:flex-start;gap:3px}
+.qty button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.2rem;font-weight:700;cursor:pointer;touch-action:manipulation;padding:0;line-height:1}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:560px;margin:0 auto}
+#send{width:100%;padding:14px;border:0;border-radius:12px;background:#25a244;color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+#send:disabled{opacity:.45;cursor:not-allowed}
+.empty{padding:16px;color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← লগইন পেজে ফিরুন</a>
+<h1>⚡ দ্রুত অর্ডার</h1>
+<p class="sub" id="subNote">লগইন ছাড়াই প্রোডাক্ট বেছে সরাসরি হোয়াটসঅ্যাপে অর্ডার পাঠান।</p>
+<input type="search" id="q" placeholder="প্রোডাক্ট খুঁজুন" aria-label="প্রোডাক্ট খুঁজুন">
+<ul id="list"><li class="empty">প্রোডাক্ট লোড হচ্ছে...</li></ul>
+</main>
+<div class="bar"><div><button id="send" disabled>হোয়াটসঅ্যাপে অর্ডার পাঠান</button></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+var MEDS = [], sel = {}, waNum = WHATSAPP_NUMBER;
+var list = document.getElementById("list"), q = document.getElementById("q"), send = document.getElementById("send");
+
+function moneyBn(n){ return bn(Math.round(Number(n)||0).toLocaleString("en-IN")); }
+
+function render(){
+  var t = q.value.trim().toLowerCase(), html = "";
+  MEDS.forEach(function(m,i){
+    if(t && m.name.toLowerCase().indexOf(t)<0) return;
+    var on = sel[i]>0;
+    var badge = m.mrp > 0 ? '<span class="pt">MRP ৳'+moneyBn(m.mrp)+'/বক্স</span>' : '';
+    html += '<li class="'+(on?'on':'')+'"><label class="row"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span class="info"><span class="name">'+esc(m.name)+'</span>'+badge+'</span>'+
+      '<span class="qty"><button type="button" data-m="'+i+'" aria-label="কমান">−</button><span>'+bn(sel[i]||0)+'</span><button type="button" data-p="'+i+'" aria-label="বাড়ান">+</button></span></label></li>';
+  });
+  list.innerHTML = html || '<li class="empty">কিছু পাওয়া যায়নি</li>';
+
+  var n = 0, totalMrp = 0;
+  MEDS.forEach(function(m,i){ if(sel[i]>0){ n++; totalMrp += sel[i]*(m.mrp||0); } });
+  send.disabled = n===0;
+  send.textContent = n ? "হোয়াটসঅ্যাপে পাঠান ("+bn(n)+"টি প্রোডাক্ট"+(totalMrp?" · ৳"+moneyBn(totalMrp):"")+")" : "হোয়াটসঅ্যাপে অর্ডার পাঠান";
+}
+
+list.addEventListener("click",function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  e.preventDefault();
+  if(b.dataset.p!==undefined) sel[b.dataset.p]=(sel[b.dataset.p]||0)+1;
+  if(b.dataset.m!==undefined){var k=b.dataset.m; sel[k]=Math.max(1,(sel[k]||1)-1);}
+  render();
+});
+list.addEventListener("change",function(e){
+  var i = e.target.dataset.i; if(i===undefined) return;
+  if(e.target.checked) sel[i]=1; else delete sel[i];
+  render();
+});
+q.addEventListener("input",render);
+
+send.addEventListener("click", function(){
+  var lines = ["আসসালামু আলাইকুম, আমি অর্ডার করতে চাই:",""], c = 0, totalMrp = 0;
+  MEDS.forEach(function(m,i){
+    if(sel[i]>0){
+      var lineMrp = (m.mrp||0) * sel[i];
+      totalMrp += lineMrp;
+      c++;
+      lines.push(bn(c)+". "+m.name+" — "+bn(sel[i])+" বক্স"+(lineMrp?" (৳"+moneyBn(lineMrp)+")":""));
+    }
+  });
+  if(totalMrp>0){ lines.push(""); lines.push("মোট MRP: ৳"+moneyBn(totalMrp)); }
+  var url = "https://wa.me/"+String(waNum).replace(/\D/g,"")+"?text="+encodeURIComponent(lines.join("\n"));
+  window.location.href = url;
+});
+
+async function init(){
+  try{
+    var res = await Promise.all([
+      cachedDoc("config","medicines").catch(function(){ return null; }),
+      cachedDoc("config","settings").catch(function(){ return null; })
+    ]);
+    if(res[1] && res[1].exists){
+      var st = res[1].data();
+      if(st.whatsapp) waNum = st.whatsapp;
+    }
+    if(res[0] && res[0].exists && Array.isArray(res[0].data().list)){
+      MEDS = res[0].data().list.filter(function(m){ return m.active !== false; }).map(function(m){
+        return { name: m.name, mrp: Number(m.mrp || 0) };
+      });
+    } else {
+      MEDS = PRODUCTS.map(function(p){ return { name: p, mrp: 0 }; });
+    }
+  }catch(e){
+    MEDS = PRODUCTS.map(function(p){ return { name: p, mrp: 0 }; });
+  }
+  render();
+}
+init();
+</script>
+</body>
+</html>
